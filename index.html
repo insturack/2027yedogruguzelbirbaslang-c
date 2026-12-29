@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027 ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #0e080b;
+      --bg-mid: #1a0f14;
+      --bg-bottom: #2e1922;
+      --gold: #f5d393;
+      --pink: #f4b6c2;
+      --cream: #fdf6ee;
+      --muted: rgba(253, 246, 238, 0.68);
+      --glass: rgba(34, 20, 27, 0.64);
+      --glass-border: rgba(245, 211, 147, 0.24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: radial-gradient(circle at 50% 35%, var(--bg-bottom), var(--bg-mid) 55%, var(--bg-top) 100%); color: var(--cream); font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
+    #celebrationCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 60; pointer-events: none; }
+    .celebration-toast { position: fixed; top: max(20px, env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -18px) scale(0.94); z-index: 65; pointer-events: none; padding: 10px 22px; border-radius: 999px; background: linear-gradient(135deg, rgba(245, 211, 147, 0.96), rgba(244, 182, 194, 0.96)); color: #1c1115; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: 0.6px; white-space: nowrap; box-shadow: 0 10px 30px rgba(245, 211, 147, 0.35), 0 4px 14px rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .celebration-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+    #polaroidLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9; overflow: hidden; }
+    .polaroid { position: absolute; width: clamp(134px, 38vw, 176px); padding: 9px 9px 26px 9px; background: #f9f3ec; border-radius: 4px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(245, 211, 147, 0.25); transform-origin: center center; opacity: 0; transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
+    .polaroid.show { opacity: 1; }
+    .polaroid.leaving { opacity: 0; transition: opacity 0.7s ease, transform 0.7s ease; }
+    .polaroid-media { width: 100%; aspect-ratio: 4 / 5; background: #24121a; border-radius: 2px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; }
+    .polaroid-media img, .polaroid-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .polaroid-fallback { padding: 10px; font-size: 11px; line-height: 1.4; color: var(--gold); text-align: center; opacity: 0.85; }
+    .polaroid-caption { margin-top: 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 14px; font-weight: 600; color: #2b1d20; text-align: center; line-height: 1.2; min-height: 16px; }
+
+    .top-bar { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; z-index: 25; pointer-events: none; }
+    .top-bar.with-back { justify-content: space-between; }
+    .icon-btn { pointer-events: auto; background: var(--glass); border: 1px solid var(--glass-border); color: var(--cream); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-family: inherit; letter-spacing: 0.25px; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 6px; flex-shrink: 0; transition: opacity 0.4s ease, transform 0.2s ease, background 0.25s ease; }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.hidden { display: none; }
+    .back-text-short { display: none; }
+
+    .music-dock { pointer-events: auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .track-switcher { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .track-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 400; letter-spacing: 0.2px; padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background 0.28s ease, color 0.28s ease, transform 0.16s ease, box-shadow 0.28s ease; }
+    .track-btn:active { transform: scale(0.95); }
+    .track-btn.active { background: linear-gradient(135deg, rgba(245, 211, 147, 0.92), rgba(244, 182, 194, 0.92)); color: #1c1115; font-weight: 500; box-shadow: 0 2px 12px rgba(245, 211, 147, 0.26); }
+    .mute-btn { width: 34px; height: 34px; flex-shrink: 0; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-border); color: var(--cream); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 14px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.18s ease, opacity 0.25s ease; }
+    .mute-btn:active { transform: scale(0.92); }
+    .mute-btn.muted { opacity: 0.65; }
+    .music-status { position: fixed; top: max(54px, calc(env(safe-area-inset-top) + 40px)); left: 50%; transform: translateX(-50%) translateY(-4px); z-index: 26; pointer-events: none; font-size: 11px; color: var(--pink); background: rgba(26, 15, 20, 0.9); border: 1px solid rgba(244, 182, 194, 0.28); border-radius: 999px; padding: 4px 12px; white-space: nowrap; opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease; }
+    .music-status.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 430px) {
+      .back-text-full { display: none; }
+      .back-text-short { display: inline; }
+      .track-btn { font-size: 11px; padding: 6px 8px; }
+      .icon-btn { padding: 7px 10px; font-size: 12px; }
+      .mute-btn { width: 32px; height: 32px; font-size: 13px; }
+    }
+
+    .countdown-wrap { position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 52px)); left: 50%; transform: translateX(-50%); text-align: center; z-index: 10; pointer-events: none; transition: opacity 0.8s ease, transform 0.8s ease; width: 90%; max-width: 360px; }
+    .countdown-wrap.fade-out { opacity: 0; transform: translate(-50%, -14px); }
+    .countdown-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2.5px; color: var(--pink); margin-bottom: 5px; opacity: 0.9; }
+    .countdown-timer { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(25px, 6.8vw, 34px); font-weight: 600; letter-spacing: 2px; color: var(--gold); text-shadow: 0 0 18px rgba(245, 211, 147, 0.25); }
+
+    .bloom-header { position: fixed; top: max(74px, calc(env(safe-area-inset-top) + 58px)); left: 50%; transform: translate(-50%, -10px); width: min(90vw, 380px); text-align: center; z-index: 11; pointer-events: none; opacity: 0; transition: opacity 1s ease, transform 1s ease; }
+    .bloom-header.visible { opacity: 1; transform: translate(-50%, 0); }
+    .bloom-title { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: clamp(22px, 5.8vw, 29px); font-weight: 500; color: var(--cream); text-shadow: 0 2px 20px rgba(0, 0, 0, 0.65); line-height: 1.3; }
+    .bloom-subtitle { margin-top: 6px; font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); opacity: 0.85; }
+
+    .snowman-pill-btn { pointer-events: auto; background: var(--glass); border: 1px solid rgba(253, 246, 238, 0.28); color: var(--cream); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 400; font-family: inherit; letter-spacing: 0.3px; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35); display: inline-flex; align-items: center; gap: 6px; transition: transform 0.2s ease, border-color 0.25s ease, color 0.25s ease; }
+    .snowman-pill-btn:active { transform: scale(0.95); }
+    .snowman-pill-btn.subtle { font-size: 12px; padding: 7px 14px; border-color: rgba(245, 211, 147, 0.24); color: rgba(253, 246, 238, 0.86); }
+
+    .bottom-ui { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(90vw, 380px); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 15; pointer-events: none; transition: opacity 0.65s ease, transform 0.65s ease; }
+    .bottom-ui.fade-out { opacity: 0; transform: translate(-50%, 22px); }
+    .hint-text { font-size: 14px; color: var(--muted); letter-spacing: 0.4px; animation: pulseText 2.4s ease-in-out infinite; text-align: center; }
+    @keyframes pulseText { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+    .note-card { width: 100%; min-height: 70px; padding: 14px 18px; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); text-align: center; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 0.45s ease, transform 0.45s ease; }
+    .note-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .note-text { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(17.5px, 4.6vw, 20.5px); line-height: 1.42; color: var(--cream); font-weight: 500; }
+
+    .stars-row { display: flex; gap: 10px; align-items: center; justify-content: center; height: 14px; }
+    .star-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(253, 246, 238, 0.2); transition: all 0.45s ease; }
+    .star-dot.lit { background: var(--gold); box-shadow: 0 0 10px var(--gold), 0 0 18px var(--pink); transform: scale(1.25); }
+    .tap-progress { font-size: 11.5px; letter-spacing: 0.35px; color: var(--muted); text-align: center; min-height: 15px; transition: color 0.35s ease; }
+    .tap-progress.break-ready { color: var(--gold); animation: pulseText 1.9s ease-in-out infinite; }
+
+    .bloom-footer { position: fixed; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 16px); width: min(94vw, 400px); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 16; opacity: 0; pointer-events: none; transition: opacity 0.9s ease, transform 0.9s ease; }
+    .bloom-footer.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .bloom-footer-hint { font-size: 12px; color: var(--pink); letter-spacing: 0.4px; opacity: 0.88; text-align: center; }
+    .dock-row { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 10px; }
+    .start-finale-btn { pointer-events: auto; background: linear-gradient(135deg, #d89b6a, #e29aa8); color: #1b1115; border: none; border-radius: 999px; padding: 11px 22px; font-size: 13.5px; font-weight: 500; font-family: inherit; letter-spacing: 0.35px; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 24px rgba(226, 154, 168, 0.35); transition: transform 0.2s ease, box-shadow 0.25s ease; }
+    .start-finale-btn:active { transform: scale(0.96); }
+
+    .finale-overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 24px 138px 24px; text-align: center; z-index: 12; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+    .finale-overlay.visible { opacity: 1; }
+    .finale-year { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(54px, 16vw, 84px); font-weight: 600; letter-spacing: 6px; background: linear-gradient(180deg, #fff6e6 0%, #f5d393 55%, #f4b6c2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 24px rgba(245, 211, 147, 0.35)); margin-bottom: 10px; }
+    .finale-message { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(20px, 5.4vw, 25px); line-height: 1.48; max-width: 360px; color: var(--cream); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85); margin-bottom: 10px; }
+    .finale-subnote { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: clamp(16px, 4.3vw, 19px); line-height: 1.42; max-width: 340px; color: rgba(245, 211, 147, 0.92); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9); margin-bottom: 20px; }
+    .finale-hint { font-size: 13px; letter-spacing: 0.6px; color: var(--pink); background: rgba(14, 8, 11, 0.52); padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(244, 182, 194, 0.25); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+
+    .memories-dock { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(16px); z-index: 24; opacity: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(94vw, 420px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .memories-dock.visible { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .dock-sub-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .final-word-btn { pointer-events: auto; background: linear-gradient(135deg, rgba(245, 211, 147, 0.22), rgba(244, 182, 194, 0.26)); border: 1px solid rgba(244, 182, 194, 0.56); color: #ffe9ef; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 999px; padding: 10px 24px; font-size: 13.5px; font-weight: 500; font-family: inherit; letter-spacing: 0.35px; white-space: nowrap; cursor: pointer; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), 0 0 18px rgba(244, 182, 194, 0.14); display: inline-flex; align-items: center; gap: 7px; transition: transform 0.2s ease, border-color 0.25s ease; }
+    .final-word-btn:active { transform: scale(0.95); }
+    .memories-btn { background: var(--glass); border: 1px solid rgba(245, 211, 147, 0.42); color: var(--gold); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 500; font-family: inherit; letter-spacing: 0.3px; white-space: nowrap; cursor: pointer; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); display: flex; align-items: center; gap: 7px; transition: transform 0.2s ease, background 0.25s ease; }
+    .memories-btn:active { transform: scale(0.95); }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(14, 8, 11, 0.74); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)) 14px; opacity: 0; pointer-events: none; transition: opacity 0.38s ease; }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-panel { width: min(100%, 440px); max-height: 84vh; max-height: 84dvh; background: linear-gradient(180deg, rgba(46, 25, 34, 0.94), rgba(22, 12, 16, 0.96)); border: 1px solid rgba(245, 211, 147, 0.28); border-radius: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; overflow: hidden; transform: translateY(18px) scale(0.97); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    .modal-backdrop.open .modal-panel { transform: translateY(0) scale(1); }
+    .modal-header { padding: 15px 18px 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(245, 211, 147, 0.14); flex-shrink: 0; }
+    .modal-title-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .modal-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-weight: 600; color: var(--gold); letter-spacing: 0.5px; line-height: 1.1; }
+    .modal-subtitle { font-size: 11.5px; color: var(--muted); letter-spacing: 0.3px; }
+    .modal-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .header-score { font-size: 12px; font-weight: 500; color: var(--gold); background: rgba(245, 211, 147, 0.14); border: 1px solid rgba(245, 211, 147, 0.34); border-radius: 999px; padding: 5px 11px; letter-spacing: 0.5px; display: inline-block; }
+    @keyframes scorePop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+    .score-pop { animation: scorePop 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+    .close-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(253, 246, 238, 0.2); background: rgba(255, 255, 255, 0.06); color: var(--cream); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .close-btn:active { transform: scale(0.92); }
+
+    .memories-scroll, .letter-scroll { flex: 1; min-height: 0; padding: 16px 18px 28px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(245, 211, 147, 0.35) transparent; }
+    .memories-scroll { display: flex; flex-direction: column; gap: 14px; }
+    .memories-scroll::-webkit-scrollbar, .letter-scroll::-webkit-scrollbar { width: 5px; }
+    .memories-scroll::-webkit-scrollbar-thumb, .letter-scroll::-webkit-scrollbar-thumb { background: rgba(245, 211, 147, 0.35); border-radius: 999px; }
+
+    .story-card { padding: 16px 18px; border-radius: 16px; background: rgba(253, 246, 238, 0.05); border: 1px solid rgba(244, 182, 194, 0.18); user-select: text; -webkit-user-select: text; flex-shrink: 0; }
+    .story-card.highlight { background: linear-gradient(135deg, rgba(245, 211, 147, 0.1), rgba(244, 182, 194, 0.08)); border-color: rgba(245, 211, 147, 0.34); }
+    .story-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .story-num { font-size: 11px; color: var(--gold); background: rgba(245, 211, 147, 0.14); border-radius: 999px; padding: 2px 8px; letter-spacing: 0.5px; flex-shrink: 0; }
+    .story-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; font-weight: 600; color: var(--pink); line-height: 1.2; }
+    .story-body { font-size: 14px; line-height: 1.62; color: rgba(253, 246, 238, 0.88); font-weight: 300; }
+
+    .inline-score { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(245, 211, 147, 0.18); }
+    .score-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+    .score-num { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; color: var(--gold); letter-spacing: 1px; display: inline-block; }
+    .score-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(253, 246, 238, 0.12); overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f5d393, #f4b6c2); box-shadow: 0 0 12px rgba(245, 211, 147, 0.45); transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .score-controls { margin-top: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .score-plus-btn { background: linear-gradient(135deg, #f5d393, #f4b6c2); color: #1c1115; border: none; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 500; font-family: inherit; letter-spacing: 0.25px; cursor: pointer; box-shadow: 0 4px 16px rgba(245, 211, 147, 0.25); transition: transform 0.18s ease, box-shadow 0.25s ease; }
+    .score-plus-btn:active { transform: scale(0.94); }
+    .score-plus-btn.complete { background: linear-gradient(135deg, #ffe8b6, #f7c3cf); box-shadow: 0 4px 20px rgba(244, 182, 194, 0.4); }
+    .score-reset-btn { display: none; background: transparent; border: 1px solid rgba(253, 246, 238, 0.2); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 11px; font-family: inherit; cursor: pointer; transition: color 0.2s ease, border-color 0.2s ease; }
+    .score-reset-btn:active { color: var(--cream); border-color: rgba(245, 211, 147, 0.4); }
+    .score-feedback { font-size: 12px; color: var(--pink); margin-top: 8px; min-height: 16px; letter-spacing: 0.2px; }
+
+    .letter-panel { width: min(100%, 460px); }
+    .letter-card { padding: 22px 20px; border-radius: 18px; background: linear-gradient(180deg, rgba(253, 246, 238, 0.06), rgba(244, 182, 194, 0.045)); border: 1px solid rgba(245, 211, 147, 0.24); user-select: text; -webkit-user-select: text; }
+    .letter-greeting { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 22px; color: var(--gold); margin-bottom: 14px; line-height: 1.3; }
+    .letter-body { font-size: 14.5px; font-weight: 300; line-height: 1.85; color: rgba(253, 246, 238, 0.92); white-space: pre-line; word-break: break-word; }
+    .letter-divider { width: 56px; height: 1px; background: linear-gradient(90deg, rgba(245, 211, 147, 0.65), rgba(244, 182, 194, 0.2)); margin: 20px 0 12px 0; }
+    .letter-sign { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 21px; color: var(--pink); line-height: 1.35; }
+
+    .snowman-panel { width: min(100%, 420px); }
+    .snowman-stage { position: relative; width: 100%; height: clamp(360px, 60dvh, 470px); overflow: hidden; background: linear-gradient(180deg, #0e080b 0%, #1a0f14 56%, #2e1922 100%); }
+    #snowmanCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    #snowmanCanvas.grabbing { cursor: grabbing; }
+    .snowman-hint-pill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 6px 14px; border-radius: 999px; background: rgba(22, 12, 16, 0.72); border: 1px solid rgba(245, 211, 147, 0.30); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--cream); font-size: 12px; letter-spacing: 0.2px; text-align: center; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .snowman-footer { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid rgba(245, 211, 147, 0.14); background: rgba(22, 12, 16, 0.78); flex-shrink: 0; }
+    .snowman-steps { display: flex; align-items: center; gap: 7px; }
+    .sm-step-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(253, 246, 238, 0.18); transition: all 0.35s ease; }
+    .sm-step-dot.done { background: var(--gold); box-shadow: 0 0 8px rgba(245, 211, 147, 0.7); }
+    .sm-step-dot.current { background: var(--pink); transform: scale(1.25); box-shadow: 0 0 10px rgba(244, 182, 194, 0.7); }
+    .sm-reset-btn { background: transparent; border: 1px solid rgba(253, 246, 238, 0.24); color: var(--cream); border-radius: 999px; padding: 6px 13px; font-size: 12px; font-family: inherit; cursor: pointer; opacity: 0.9; transition: opacity 0.2s ease, transform 0.15s ease, border-color 0.2s ease; }
+    .sm-reset-btn:active { transform: scale(0.94); border-color: var(--gold); }
+    .sm-reset-btn.hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="polaroidLayer"></div>
+  <audio id="bgMusic" loop preload="auto" playsinline></audio>
+
+  <div id="topBar" class="top-bar">
+    <button id="backBtn" class="icon-btn hidden" type="button">
+      <span class="back-text-full">← Küreye Dön</span>
+      <span class="back-text-short">← Küre</span>
+    </button>
+    <div class="music-dock" role="group" aria-label="Müzik seçici">
+      <div id="trackSwitcher" class="track-switcher"></div>
+      <button id="muteBtn" class="mute-btn" type="button" aria-label="Sesi kapat">🔊</button>
+    </div>
+  </div>
+  <div id="musicStatus" class="music-status"></div>
+
+  <div id="countdownWrap" class="countdown-wrap">
+    <div class="countdown-label">2027'ye Kalan</div>
+    <div id="countdownTimer" class="countdown-timer">00 : 00 : 00 : 00</div>
+  </div>
+
+  <div id="bloomHeader" class="bloom-header">
+    <div class="bloom-title">Küre kırıldı, yerine en sevdiklerin açtı…</div>
+    <div class="bloom-subtitle">Sarı laleler &amp; pembe zambak</div>
+  </div>
+
+  <div id="bottomUI" class="bottom-ui">
+    <div id="hintText" class="hint-text">Başlamak için küreye dokun ✨</div>
+    <div id="noteCard" class="note-card" style="display: none;">
+      <div id="noteText" class="note-text"></div>
+    </div>
+    <div id="starsRow" class="stars-row" style="display: none;"></div>
+    <div id="tapProgress" class="tap-progress" style="display: none;"></div>
+    <button id="globeSnowmanBtn" class="snowman-pill-btn subtle" type="button">⛄ Kardan Adam Yap</button>
+  </div>
+
+  <div id="bloomFooter" class="bloom-footer">
+    <div class="bloom-footer-hint">Çiçeklere dokundukça ışık saçılır ✨</div>
+    <div class="dock-row">
+      <button id="startFinaleBtn" class="start-finale-btn" type="button">2027'yi Başlat ✨</button>
+      <button id="bloomSnowmanBtn" class="snowman-pill-btn" type="button">⛄ Kardan Adam</button>
+    </div>
+  </div>
+
+  <div id="finaleOverlay" class="finale-overlay">
+    <div class="finale-year">2027</div>
+    <div id="finaleMessage" class="finale-message"></div>
+    <div id="finaleSubnote" class="finale-subnote"></div>
+    <div class="finale-hint">Gökyüzünde dokunduğun her yerde yeni bir ışık ✨</div>
+  </div>
+
+  <div id="memoriesDock" class="memories-dock">
+    <button id="finalWordBtn" class="final-word-btn" type="button">🌙 Gecenin Son Sözü</button>
+    <div class="dock-sub-row">
+      <button id="memoriesBtn" class="memories-btn" type="button">📖 Anılarımız</button>
+      <button id="finaleSnowmanBtn" class="snowman-pill-btn" type="button">⛄ Kardan Adam</button>
+    </div>
+  </div>
+
+  <div id="memoriesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div id="modalTitle" class="modal-title">Anılarımız ✨</div>
+          <div id="modalSubtitle" class="modal-subtitle"></div>
+        </div>
+        <div class="modal-actions">
+          <span id="headerScoreChip" class="header-score"></span>
+          <button id="closeModalBtn" class="close-btn" type="button" aria-label="Kapat">×</button>
+        </div>
+      </div>
+      <div id="memoriesScroll" class="memories-scroll"></div>
+    </div>
+  </div>
+
+  <div id="finalWordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finalWordTitle">
+    <div class="modal-panel letter-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div id="finalWordTitle" class="modal-title">Gecenin Son Sözü</div>
+          <div id="finalWordSubtitle" class="modal-subtitle"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="closeFinalWordBtn" class="close-btn" type="button" aria-label="Kapat">×</button>
+        </div>
+      </div>
+      <div id="finalWordScroll" class="letter-scroll">
+        <div class="letter-card">
+          <div id="letterGreeting" class="letter-greeting"></div>
+          <div id="letterBody" class="letter-body"></div>
+          <div id="letterDivider" class="letter-divider"></div>
+          <div id="letterSign" class="letter-sign"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="snowmanModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="snowmanTitle">
+    <div class="modal-panel snowman-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div id="snowmanTitle" class="modal-title">Kardan Adam Yap ⛄</div>
+          <div id="snowmanSubtitle" class="modal-subtitle">1 / 5 · Alt gövdeyi topla</div>
+        </div>
+        <div class="modal-actions">
+          <button id="closeSnowmanBtn" class="close-btn" type="button" aria-label="Kapat">×</button>
+        </div>
+      </div>
+      <div class="snowman-stage">
+        <canvas id="snowmanCanvas"></canvas>
+        <div id="snowmanHintPill" class="snowman-hint-pill">Parmağını karda sağa sola sürükle</div>
+      </div>
+      <div class="snowman-footer">
+        <div id="snowmanSteps" class="snowman-steps" aria-label="İlerleme">
+          <span class="sm-step-dot current"></span>
+          <span class="sm-step-dot"></span>
+          <span class="sm-step-dot"></span>
+          <span class="sm-step-dot"></span>
+          <span class="sm-step-dot"></span>
+        </div>
+        <button id="resetSnowmanBtn" class="sm-reset-btn hidden" type="button">↻ Baştan Yap</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="celebrationCanvas"></canvas>
+  <div id="celebrationToast" class="celebration-toast">13 / 13 · Tam Puan! 🎉</div>
+
+  <script>
+    // =========================================================
+    // 1. KİŞİSELLEŞTİRME: ŞARKILAR, SKOR, NOTLAR & SON SÖZ
+    // =========================================================
+    const SARKILAR = [
+      { baslik: "Lovers Rock", src: "sarki1.mp3" },
+      { baslik: "Kırmış Kalbini", src: "sarki2.mp3" }
+    ];
+
+    const SKOR = { mevcut: 10, toplam: 13 };
+    let currentScore = SKOR.mevcut;
+
+    function getScoreGlobeNote() {
+      const remaining = Math.max(0, SKOR.toplam - currentScore);
+      if (remaining > 0) {
+        return `Şu an ${SKOR.toplam} üzerinden ${currentScore} puandayım biliyorum, kalan ${remaining} puanı 2027'de toplamaya geliyorum.`;
+      }
+      return `${SKOR.toplam} üzerinden ${SKOR.toplam} tam puanı kaptım, 2027'ye zirvede giriyoruz!`;
+    }
+
+    const NOTLAR = [
+      "Yeni yıla girerken en güzel şansım, bu hikâyede seninle aynı sayfada olmak.",
+      "2027'de de gülüşünün en yakın tanığı olmak istiyorum.",
+      "Birlikte içeceğimiz kahveler, spontane planlar ve hiç bitmeyen sohbetlerimiz olsun.",
+      "Zor günler gelse bile, yan yana olduğumuzda her şey biraz daha kolaylaşıyor.",
+      getScoreGlobeNote(),
+      "Yeni yıl sana hep hak ettiğin huzuru, neşeyi ve en sıcak anıları getirsin."
+
+    ];
+
+    const FINAL_MESAJI = "Hoş geldin 2027… Daha yolun başındayız ama seninle şimdiden çok güzel.";
+    const FINAL_ALT_NOT = "Yine gece boyunca telefonu kapatmadan uyuyup, sabaha aynı seste uyanmak dileğiyle…";
+
+    // Uzun paragrafını buraya yaz (Enter ile alt satır / paragraf açabilirsin)
+    const GECENIN_SON_SOZU = {
+      baslik: "Gecenin Son Sözü",
+      altBaslik: "2027'ye girerken…",
+      hitap: "Sarı Laleme, Ekmek kadayıfıma, Rublaks kraliçeme, Küçük hanıma, Büyük hatuna",
+      metin: `Bu sayfadaki bütün detaylar aslında küçük bir bahane; asıl söylemek istediğim şey hepsinden daha sade. 2026 bana ne getirdi diye dönüp baksam, aklıma ilk gelen ve en kıymetli kalan şey hep sensin.
+
+O kadar rastgele bir anda denk geldik ki, kısa sürede günün en beklediğim kısmının seninle konuşmak olacağını hiç tahmin etmemiştim. En sıradan günü bile bir anda güzelleştiren enerjin, gülüşün, küçücük şeylere bile gösterdiğin o emek ve kendin olma halin… Daha aynı masada bile oturmadan hayatımda bu kadar yer edinmen, benim için ne kadar değerli olduğunun en net kanıtı. Gece gözler kapanırken bile telefonu kapatmadan aynı seste uyuyakalmak da boşuna değil; sesinin olduğu bir sessizlik bile insana iyi geliyor.
+
+Sırf olduğun gibi kalarak günümü nasıl hafiflettiğini, beni ne kadar güldürdüğünü ve varlığının bende bıraktığı yerin ne kadar özel olduğunu bilmeni istedim. Zaten en çok bu samimi, doğal ve kendine özgü halinle çok kıymetlisin. Senin sayende artık hiç yanlız hissetmiyorum çünkü biliyorum orada biri var hissediyorum. Umarım sende benim gibi düşünüyorsundur, seni hiç yanlız bırakmak istemiyorum hep yanında olmak istiyorum, mutluluğuyla mutsuzluğuyla, küs olsakta olmasakta, iyi günde de kötü günde de hep yanında olmak dileğiyle... Bu sene bizim senemiz olsun.İleride geriye dönüp baktığımda 2026'yı hep seninle başlayan bu güzel hikâyeyle hatırlayacağım.Yaptıklarım belki kısa veya az kalmıştır gerçekten yetiştiremedim bazı şeyleri daha çok şey yapmak vardı aklımda ama olmadı, Senin için bu yatıklarım az kalır, yoksa sen daha iyilerine layıksın ama elimden bu kadar geldi, çok çabaladım cidden.Bir de bunu yaparken çok heycanlandım ondan da biraz yetişmedi hep seni gördüğümde heycanlanıyorum yada sesini duyunca veya içinden sn olan bir şeyle uğraşınca heyecanım hiç gitmiyor o yüzden konuşurken, oynarken dahi elime yüzüme bulaşıyo bazı şeyler.Sana olan heycanım hiç gitmiyo hep orda duruyo.Umarım sende öyle düşünüyorsundur seni heycanlandırabiliyorumdur yoksa vay halime. Anı kartları az olmuş olabilir heycandan ve zamandan dolayı her şeyi ekleyemedim ama zaten her şey bizde bizde saklı o yüzden her şeyi yazamadım. Ama bu kadarı bile benim için güzel anılar oldu anı fotoğraflarıda öyle zaman çok hızlı geçti 3 hafta geçmiş bile ilk ayı doldurmak üzereyiz sanki daha dün gibiydi her şey o söz ...
+
+2026 bana seni ekranın diğer ucundan tanıttı, 2027'den en büyük dileğim ise artık o mesafeyi aradan çıkarmak. Karşılıklı oturup ilk kahvemizi içmek, yarım kalan şeyleri tamamlamak ve gülüşünü ekrandan değil gerçekten görmek istiyorum. Yeni yıl sana hak ettiğin bütün huzuru, neşeyi ve o güzel enerjini hiç eksiltmeden getirsin. Hayatımda tanıdığım tek ve ilk Ecrin. İyi ki denk gelmişiz,  iyi ki hayatımdasın, başıma gelen en güzel şeysin.`,
+      imza: "— İyi ki varsın"
+    };
+
+    const HEDEF_TARIH = new Date("2027-01-01T00:00:00").getTime();
+
+    // =========================================================
+    // 2. POLAROİD FOTOĞRAF & VİDEOLAR (OTOMATİK)
+    // =========================================================
+    const MEDYA_AYAR = {
+      klasor: "medya",
+      fotoSayisi: 33,     // 1.jpg ... 30.jpg
+      fotoUzanti: "jpeg",  // dosyaların .jpeg ise "jpeg" yaz
+      videoSayisi: 5,    // v1.mp4 ... v10.mp4
+      videoOnEk: "v",
+      videoUzanti: "mp4",
+      karisikSira: false,
+      ozelNotlar: {
+        "1.jpeg": "Bakışıyla içi mi eriten kadın.Duruşundaki asalet bambaşka😉.",
+        "2.jpeg": "2026'nin en güzel karesi ,Sıra gerçek buluşmada ,Seninle hep yanyana olmak dileğiyle...😏",
+        "3.jpeg": "Uzaktan beraber uyulabildiğini öğreten Ekmek kadayıfım💜",
+        "4.jpeg": "Favori anlardan💛",
+        "5.jpeg": "Bakınca günüm güzelleşiyor.İçimdeki sıcaklığın sigaradan olduğunu sanıyordum.Sen olduğunu sigarayı bıraktıktan sonra anladım mükemmel kadın✨",
+"6.jpeg": "Ellerin güzelliği🔥",
+"7.jpeg": "78 sandalyelik o efsane🤍",
+"8.jpeg": "Köpeğim Enes, seni özledik Enes ,sen öldün  o yüzden çok üzgünüz ama olsun başka Enesimiz de var 😛😛😛",
+"9.jpeg": "Dağdan çekseydin aq...💫",
+"10.jpeg": "Hadi artık seçsene...💗",
+"11.jpeg": "Yani abi ben burda bittim amk , o kadar şaşırdım ki biri benim için böyle bir şey yapmamıştı.Kendimi çok değerli hissetim.Sevdiğim şeyleri bi başkasının bilmesi beni çok mutlu etti.",
+"12.jpeg": "O efsane oyun rublaks da seninle yanyana her zamanki gibi.🦋",
+"13.jpeg": "Bu gülüş haksızlık ama🫶",
+"14.jpeg": "Ufak bi uyari! İleri de lafımı dinlemediğinde seni yerden yere vuracağım 😛",
+"15.jpeg": "Cinsiyetin sıfatı olmaz delikanlı kadın da gordük dansöz gibi erkekte",
+"16.jpeg": "Sarı laleler gibi güzel bi oyuncak kadar tatlı bir kadın...😉",
+"17.jpeg": "Beyazlar içindeki prensesim🤍",
+"18.jpeg": "Yılımın en güzel detayı💙",
+"19.jpeg": "Adını taşlara yazdım yarim...✨",
+"20.jpeg": "Uyumu en başta bu şekilde yakalamak beni derinden etkiledi senle daha çok uyacağımızı birbirimize karşı rahat oluşumuzdan hissetmiştim 💗",
+"21.jpeg": "İlk gördüğümde başka konularda da bu kadar uyumlu olacağımızı düşünüyordum ve yanılmadım.Bizi bir araya getiren de bence ikimizin de birbirimize karşı rahat olması çekinmemesi.",
+"22.jpeg": "Ben arada bir fark göremedim direkt Türküm diye bağrıyo ulu Kurt",   
+"23.jpeg": "2026'nin en tatlı,kahverengi karesi ECO🌙",
+"24.jpeg": "Bunu attığında patlamıştım yani bu nasıl bir açı.Renkli gözlü insanların gözlerini bölertip bakması gibi ama gözlerin çok güzel çekik ve renkli tam Türk adamı.",
+"25.jpeg": "Bir Türk kadını duruşu tadında tamda...🔥",
+"26.jpeg": "Ne yaptığı mı burada anlamadın ama o kadar sevdinki yemek yemeyi sadece yerken seni izlemek istedim hepsi senin olsun yeterki hep öyle eğlen ve gül.🌷", 
+"27.jpeg": "Benim stickerimi yapmışlar ECO.Bu kadın biri yani seninle oynadığım her oyun çok eğlenceli, yenilsek bile seninle vakit geçirdiğim için huzurluyum.",
+"28.jpeg": "Emekçi adam şapkası ve emekçi adam gözlerin çok güzel çıkmış burada da maşallah göz adam.",
+"29.jpeg": "Bu kadın biri miiii🥺",
+"30.jpeg": "Bunu gördüğüm de çok güldüm çok tatlısın her zamanki gibi😜 .",
+"31.jpeg": "İyi ki denk gelmişiz🌟",
+"32.jpeg": "En sevdiğim şeyler tek karede, ikimizin renkleri ve ikimizzz.",
+"33.jpeg": "Senle her yerde her şekilde...💐",
+"v1.mp4": "Bu zaten yani muhteşem bişi yeteneğini böyle şeyler için kullanman beni çok mutlu ediyor.Tuhaf hissettiriyor kelimeler kıyafetsiz",
+"v2.mp4": "Mimiklere ayrı puan sana ayrı💛",
+"v3.mp4": "Tekrar tekrar izlemelik ve izliyorum da🦋 ",
+"v4.mp4": "Uyum insanlar,en zevk aldığım maçlardan biriydi,pocket jettim olmuşsun yani.Götünü toplamışım hep ",
+"v5.mp4": "Gecenin kapanış sahnesi seninle olsun istedim🫶"
+
+      }
+    };
+
+    const MEDYA_LISTESI = [];
+    for (let i = 1; i <= MEDYA_AYAR.fotoSayisi; i++) {
+      const dosya = `${i}.${MEDYA_AYAR.fotoUzanti}`;
+      MEDYA_LISTESI.push({ type: "image", src: `${MEDYA_AYAR.klasor}/${dosya}`, caption: MEDYA_AYAR.ozelNotlar[dosya] || "" });
+    }
+    for (let i = 1; i <= MEDYA_AYAR.videoSayisi; i++) {
+      const dosya = `${MEDYA_AYAR.videoOnEk}${i}.${MEDYA_AYAR.videoUzanti}`;
+      MEDYA_LISTESI.push({ type: "video", src: `${MEDYA_AYAR.klasor}/${dosya}`, caption: MEDYA_AYAR.ozelNotlar[dosya] || "" });
+    }
+    if (MEDYA_AYAR.karisikSira) {
+      for (let i = MEDYA_LISTESI.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [MEDYA_LISTESI[i], MEDYA_LISTESI[j]] = [MEDYA_LISTESI[j], MEDYA_LISTESI[i]];
+      }
+    }
+
+    // =========================================================
+    // 3. ANILARIMIZ (HİKÂYE KARTLARI)
+    // =========================================================
+    const ANILAR = [
+      { baslik: "İlk Cümle", metin: "“Hadi artık seçsene, burada herkes seni bekliyor.” Bir hikâyenin bu kadar rastgele ve tatlı başlayacağı kimin aklına gelirdi? Ekranın diğer ucundan gelen tek bir cümleyle başladı her şey." },
+      { baslik: "Skor Tablosu (Konuşmak İstemiyorum)", metin: "Valorant'ta, PUBG'de, CS'de… Nerede karşı karşıya gelsek sonuç pek değişmiyor. Bir de Astra main'in o rahat havası yok mu… 2027'de belki bir el alırım, belki de yine sessizce izlerim." },
+      { baslik: "Roblox Mesaisi", metin: "Normalde uğramayacağım bir dünyanın kapısını açtın; senin sayende Roblox'a başladım ve iyi ki de başlamışım. Oynadığımız o keyifli oyunlar günün en güzel molası oldu." },
+      { baslik: "Yaklaşık 78 Turuncu Sandalye", metin: "Bir insan nasıl yaklaşık 78 tane sandalyeyi turuncuya boyar hâlâ tam çözemedim ama o emeğe ve inada ayrı hayranım. Efsaneler arasına çoktan girdi." },
+      { baslik: "Ortak Frekans & Yarım Kalan Dizi", metin: "Bir yanda Lovers Rock, diğer yanda Kırmış Kalbini… Bir de başlayıp bir türlü bitiremediğimiz The Body. Yeni yılda hem o diziyi bitirmek hem de listeye yeni şarkılar eklemek şart oldu." },
+      { baslik: "2027 Planı: İlk Buluşma", metin: "Henüz yüz yüze gelmemiş olabiliriz ama plan şimdiden hazır: birer karamel latte, yanında Karam ve tabii ki çiğ köfte." },
+      { baslik: "Hiç Kapanmayan Telefon", metin: "Gece sohbet uzayıp gözler kapanmaya başladığında bile telefonu hiç kapatmadan açık bırakıp beraber uyumak… Uzaklık olsa da kuru bir iyi geceler demekten çok daha güzel bir alışkanlık oldu. Yeni yılda bu sesin yanına gerçek buluşmalar eklemek dileğiyle." },
+      { baslik: `${SKOR.toplam} Üzerinden ${SKOR.mevcut}`, metin: `Aramızdaki puanlamada şu an ${SKOR.toplam} üzerinden ${SKOR.mevcut} puandayım. Valorant'ta hâlâ yeniliyorum ama kalan ${SKOR.toplam - SKOR.mevcut} puanı toplamak için 2027'de sıkı çalışacağım.`, skor: SKOR }
+    ];
+
+    // =========================================================
+    // DOM & DURUM DEĞİŞKENLERİ
+    // =========================================================
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const celebCanvas = document.getElementById("celebrationCanvas");
+    const celebCtx = celebCanvas.getContext("2d");
+    const celebrationToast = document.getElementById("celebrationToast");
+    const audio = document.getElementById("bgMusic");
+    const polaroidLayer = document.getElementById("polaroidLayer");
+
+    const topBar = document.getElementById("topBar");
+    const trackSwitcher = document.getElementById("trackSwitcher");
+    const muteBtn = document.getElementById("muteBtn");
+    const musicStatus = document.getElementById("musicStatus");
+    const backBtn = document.getElementById("backBtn");
+
+    const countdownWrap = document.getElementById("countdownWrap");
+    const countdownTimer = document.getElementById("countdownTimer");
+    const bloomHeader = document.getElementById("bloomHeader");
+    const bloomFooter = document.getElementById("bloomFooter");
+    const bottomUI = document.getElementById("bottomUI");
+    const hintText = document.getElementById("hintText");
+    const noteCard = document.getElementById("noteCard");
+    const noteText = document.getElementById("noteText");
+    const starsRow = document.getElementById("starsRow");
+    const tapProgress = document.getElementById("tapProgress");
+    const startFinaleBtn = document.getElementById("startFinaleBtn");
+    const finaleOverlay = document.getElementById("finaleOverlay");
+    const finaleMessage = document.getElementById("finaleMessage");
+    const finaleSubnote = document.getElementById("finaleSubnote");
+    const memoriesDock = document.getElementById("memoriesDock");
+    const memoriesBtn = document.getElementById("memoriesBtn");
+    const memoriesModal = document.getElementById("memoriesModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const memoriesScroll = document.getElementById("memoriesScroll");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const headerScoreChip = document.getElementById("headerScoreChip");
+
+    const finalWordBtn = document.getElementById("finalWordBtn");
+    const finalWordModal = document.getElementById("finalWordModal");
+    const closeFinalWordBtn = document.getElementById("closeFinalWordBtn");
+    const finalWordTitle = document.getElementById("finalWordTitle");
+    const finalWordSubtitle = document.getElementById("finalWordSubtitle");
+    const finalWordScroll = document.getElementById("finalWordScroll");
+    const letterGreeting = document.getElementById("letterGreeting");
+    const letterBody = document.getElementById("letterBody");
+    const letterDivider = document.getElementById("letterDivider");
+    const letterSign = document.getElementById("letterSign");
+
+    const globeSnowmanBtn = document.getElementById("globeSnowmanBtn");
+    const bloomSnowmanBtn = document.getElementById("bloomSnowmanBtn");
+    const finaleSnowmanBtn = document.getElementById("finaleSnowmanBtn");
+    const snowmanModal = document.getElementById("snowmanModal");
+    const closeSnowmanBtn = document.getElementById("closeSnowmanBtn");
+    const snowmanCanvas = document.getElementById("snowmanCanvas");
+    const smCtx = snowmanCanvas.getContext("2d");
+    const snowmanSubtitle = document.getElementById("snowmanSubtitle");
+    const snowmanHintPill = document.getElementById("snowmanHintPill");
+    const snowmanStepsDots = Array.from(document.querySelectorAll("#snowmanSteps .sm-step-dot"));
+    const resetSnowmanBtn = document.getElementById("resetSnowmanBtn");
+
+    finaleMessage.textContent = FINAL_MESAJI;
+    finaleSubnote.textContent = FINAL_ALT_NOT;
+    modalSubtitle.textContent = `${ANILAR.length} kısa anı · kaydırarak oku`;
+    celebrationToast.textContent = `${SKOR.toplam} / ${SKOR.toplam} · Tam Puan! 🎉`;
+
+    finalWordTitle.textContent = GECENIN_SON_SOZU.baslik;
+    finalWordSubtitle.textContent = GECENIN_SON_SOZU.altBaslik;
+    letterBody.textContent = GECENIN_SON_SOZU.metin;
+    if (GECENIN_SON_SOZU.hitap) { letterGreeting.textContent = GECENIN_SON_SOZU.hitap; } else { letterGreeting.style.display = "none"; }
+    if (GECENIN_SON_SOZU.imza) { letterSign.textContent = GECENIN_SON_SOZU.imza; } else { letterDivider.style.display = "none"; letterSign.style.display = "none"; }
+
+    let state = "intro", noteIndex = -1, mediaIndex = 0, allNotesRead = false;
+    let isMuted = false, audioStarted = false, currentTrackIndex = 0, fadeTimer = null, switchToken = 0, musicStatusTimer = null;
+    const TARGET_VOLUME = 0.65;
+    let finaleTriggeredByTimer = false, memoriesOpen = false, snowmanOpen = false, finalWordOpen = false, activePolaroids = [];
+
+    let hairlineCrackShown = false, crackLines = [], glassShards = [], shatterStartTime = 0, shardsSpawned = false, shatterFlash = 0;
+    let baseOpacity = 1, baseDropY = 0, bloomStartTime = 0, bloomProgress = 0, bloomFooterTimer = null;
+    let bloomSparks = [], ambientPollen = [], bouquetWind = 0, bouquetWindVel = 0;
+
+    let celebSparks = [], celebDirty = false, celebTimeouts = [], toastTimeout = null, scoreCardEls = null;
+
+    // MÜZİK SEÇİCİ
+    const trackButtons = SARKILAR.map((track, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "track-btn";
+      btn.textContent = track.baslik;
+      btn.addEventListener("click", (e) => { e.stopPropagation(); switchTrack(idx); });
+      trackSwitcher.appendChild(btn);
+      return btn;
+    });
+    if (SARKILAR.length > 0) audio.src = SARKILAR[0].src;
+
+    function updateMusicUI() {
+      trackButtons.forEach((btn, idx) => {
+        const active = idx === currentTrackIndex;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      muteBtn.textContent = isMuted ? "🔇" : "🔊";
+      muteBtn.classList.toggle("muted", isMuted);
+      muteBtn.setAttribute("aria-label", isMuted ? "Sesi aç" : "Sesi kapat");
+    }
+    function showMusicStatus(text) {
+      clearTimeout(musicStatusTimer);
+      musicStatus.textContent = text;
+      musicStatus.classList.add("show");
+      musicStatusTimer = setTimeout(() => musicStatus.classList.remove("show"), 2400);
+    }
+    function hideMusicStatus() { clearTimeout(musicStatusTimer); musicStatus.classList.remove("show"); }
+    function fadeTo(target, durationMs = 600) {
+      clearInterval(fadeTimer);
+      const startVol = audio.volume, steps = Math.max(1, Math.round(durationMs / 40));
+      let step = 0;
+      fadeTimer = setInterval(() => {
+        if (isMuted) { clearInterval(fadeTimer); return; }
+        step++;
+        audio.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * (step / steps)));
+        if (step >= steps) clearInterval(fadeTimer);
+      }, 40);
+    }
+    function playCurrentTrack(fadeMs = 900) {
+      if (!SARKILAR.length) return;
+      clearInterval(fadeTimer); hideMusicStatus();
+      audio.muted = isMuted;
+      if (!audio.getAttribute("src")) audio.src = SARKILAR[currentTrackIndex].src;
+      if (audio.paused) audio.volume = 0;
+      const token = ++switchToken;
+      const p = audio.play();
+      if (p !== undefined) { p.then(() => { if (token === switchToken && !isMuted) fadeTo(TARGET_VOLUME, fadeMs); }).catch(() => {}); }
+      else if (!isMuted) fadeTo(TARGET_VOLUME, fadeMs);
+    }
+    function startMusic() {
+      if (audioStarted) { if (!isMuted && audio.paused) playCurrentTrack(600); return; }
+      audioStarted = true; playCurrentTrack(1000);
+    }
+    function switchTrack(index) {
+      if (index < 0 || index >= SARKILAR.length) return;
+      if (index === currentTrackIndex) {
+        if (!audioStarted) { isMuted = false; startMusic(); }
+        else if (audio.paused && !isMuted) playCurrentTrack(550);
+        updateMusicUI(); return;
+      }
+      currentTrackIndex = index; audioStarted = true; isMuted = false;
+      clearInterval(fadeTimer); hideMusicStatus();
+      audio.muted = false; audio.src = SARKILAR[currentTrackIndex].src; audio.volume = 0; audio.load();
+      updateMusicUI();
+      const token = ++switchToken;
+      const p = audio.play();
+      if (p !== undefined) { p.then(() => { if (token === switchToken && !isMuted) fadeTo(TARGET_VOLUME, 600); }).catch(() => {}); }
+      else fadeTo(TARGET_VOLUME, 600);
+    }
+    audio.addEventListener("error", () => { if (audioStarted && SARKILAR[currentTrackIndex]) showMusicStatus(`${SARKILAR[currentTrackIndex].src} bulunamadı`); });
+    muteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!audioStarted) { isMuted = false; startMusic(); updateMusicUI(); return; }
+      isMuted = !isMuted; audio.muted = isMuted;
+      if (!isMuted) { if (audio.paused) playCurrentTrack(500); else if (audio.volume < TARGET_VOLUME) fadeTo(TARGET_VOLUME, 350); }
+      else clearInterval(fadeTimer);
+      updateMusicUI();
+    });
+    updateMusicUI();
+
+    // YILDIZ NOKTALARI & ANILAR
+    const starDots = NOTLAR.map(() => { const d = document.createElement("div"); d.className = "star-dot"; starsRow.appendChild(d); return d; });
+    function popElement(el) { el.classList.remove("score-pop"); void el.offsetWidth; el.classList.add("score-pop"); }
+
+    function updateScoreUI(animatePop) {
+      const remaining = Math.max(0, SKOR.toplam - currentScore);
+      const pct = SKOR.toplam > 0 ? Math.min(100, Math.max(0, (currentScore / SKOR.toplam) * 100)) : 0;
+      headerScoreChip.textContent = `${currentScore} / ${SKOR.toplam}`;
+      if (animatePop) popElement(headerScoreChip);
+      NOTLAR[4] = getScoreGlobeNote();
+      if (noteIndex === 4) noteText.textContent = NOTLAR[4];
+      if (!scoreCardEls) return;
+      scoreCardEls.titleEl.textContent = `${SKOR.toplam} Üzerinden ${currentScore}`;
+      scoreCardEls.bodyEl.textContent = remaining > 0
+        ? `Aramızdaki puanlamada şu an ${SKOR.toplam} üzerinden ${currentScore} puandayım. Valorant'ta hâlâ yeniliyorum ama kalan ${remaining} puanı toplamak için 2027'de sıkı çalışacağım.`
+        : `Resmen ${SKOR.toplam} üzerinden ${SKOR.toplam} tam puan! Valorant'ta hâlâ yenilsem de fark etmez, 2027'ye zirvede giriyoruz.`;
+      scoreCardEls.numEl.textContent = `${currentScore} / ${SKOR.toplam}`;
+      scoreCardEls.fillEl.style.width = `${pct}%`;
+      if (animatePop) popElement(scoreCardEls.numEl);
+      scoreCardEls.plusBtn.textContent = remaining > 0 ? "+1 Puan Ver ✨" : "🎉 Kutlamayı Tekrarla";
+      scoreCardEls.plusBtn.classList.toggle("complete", remaining === 0);
+      scoreCardEls.feedbackEl.textContent = currentScore === SKOR.mevcut ? "" : (remaining > 0 ? `+1 eklendi! Kalan: ${remaining} puan` : `Tam puan alındı! ${SKOR.toplam} / ${SKOR.toplam} ✨`);
+      scoreCardEls.resetBtn.style.display = currentScore !== SKOR.mevcut ? "inline-flex" : "none";
+    }
+
+    ANILAR.forEach((ani, idx) => {
+      const card = document.createElement("div");
+      card.className = ani.skor ? "story-card highlight" : "story-card";
+      card.innerHTML = `<div class="story-head"><span class="story-num">${String(idx + 1).padStart(2, "0")}</span><span class="story-title"></span></div><p class="story-body"></p>`;
+      const titleEl = card.querySelector(".story-title"), bodyEl = card.querySelector(".story-body");
+      titleEl.textContent = ani.baslik; bodyEl.textContent = ani.metin;
+      if (ani.skor) {
+        const barWrap = document.createElement("div");
+        barWrap.className = "inline-score";
+        barWrap.innerHTML = `<div class="score-meta"><span>Güncel Puan</span><strong class="score-num"></strong></div><div class="score-track"><div class="score-fill" style="width:0%"></div></div><div class="score-controls"><button type="button" class="score-plus-btn">+1 Puan Ver ✨</button><button type="button" class="score-reset-btn">${SKOR.mevcut}'a sıfırla</button></div><div class="score-feedback"></div>`;
+        card.appendChild(barWrap);
+        const plusBtn = barWrap.querySelector(".score-plus-btn"), resetBtn = barWrap.querySelector(".score-reset-btn");
+        scoreCardEls = { titleEl, bodyEl, numEl: barWrap.querySelector(".score-num"), fillEl: barWrap.querySelector(".score-fill"), plusBtn, resetBtn, feedbackEl: barWrap.querySelector(".score-feedback") };
+        plusBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const rect = plusBtn.getBoundingClientRect();
+          if (currentScore < SKOR.toplam) {
+            currentScore++; updateScoreUI(true);
+            burstCelebrationFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, 20, 3.0);
+            if (currentScore === SKOR.toplam) triggerScoreCelebration();
+          } else triggerScoreCelebration();
+        });
+        resetBtn.addEventListener("click", (e) => { e.stopPropagation(); currentScore = SKOR.mevcut; clearCelebrationToast(); updateScoreUI(false); });
+      }
+      memoriesScroll.appendChild(card);
+    });
+    updateScoreUI(false);
+
+    // BOYUT, KÜRE & KRİSTAL KAR
+    let W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let globe = { x: W / 2, y: H * 0.405, r: Math.min(W * 0.34, H * 0.195, 146), scale: 1, opacity: 1, glowPulse: 0, shakeOffset: 0 };
+    let bgStars = [], bgSnow = [], snowParticles = [], fireworks = [], sparks = [];
+
+    function resize() {
+      W = window.innerWidth; H = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + "px"; canvas.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      celebCanvas.width = W * dpr; celebCanvas.height = H * dpr; celebCanvas.style.width = W + "px"; celebCanvas.style.height = H + "px"; celebCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      globe.x = W / 2; globe.y = H * 0.405; globe.r = Math.min(W * 0.34, H * 0.195, 146);
+      initBgStars(); initBgSnow();
+      if (snowParticles.length === 0) initSnow();
+      initAmbientPollen();
+      if (snowmanOpen) resizeSnowmanCanvas();
+    }
+    function initBgStars() {
+      bgStars = [];
+      const count = Math.floor((W * H) / 7800);
+      for (let i = 0; i < count; i++) bgStars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.3, alpha: Math.random() * 0.7 + 0.2, speed: Math.random() * 0.015 + 0.004, phase: Math.random() * Math.PI * 2 });
+    }
+    function initBgSnow() {
+      bgSnow = [];
+      const count = Math.min(68, Math.max(36, Math.floor((W * H) / 15500)));
+      for (let i = 0; i < count; i++) {
+        const depth = Math.random();
+        let variant = 0, r = 1.2 + (depth / 0.22) * 1.0;
+        if (depth > 0.58) { variant = 2; r = 5.6 + ((depth - 0.58) / 0.42) * 4.4; }
+        else if (depth > 0.22) { variant = 1; r = 3.4 + ((depth - 0.22) / 0.36) * 2.2; }
+        bgSnow.push({ x: Math.random() * W, y: Math.random() * H, r, variant, vy: 0.30 + depth * 0.58, driftAmp: 0.20 + depth * 0.36, driftSpeed: 0.0005 + Math.random() * 0.0008, rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * (0.004 + depth * 0.006), phase: Math.random() * Math.PI * 2, alpha: 0.24 + depth * 0.34 });
+      }
+    }
+    function drawSnowflake(tCtx, x, y, r, rot, alpha, variant) {
+      tCtx.save(); tCtx.translate(x, y); tCtx.rotate(rot); tCtx.globalAlpha = alpha;
+      if (variant === 0) { tCtx.fillStyle = "#fffaf8"; tCtx.beginPath(); tCtx.arc(0, 0, r, 0, Math.PI * 2); tCtx.fill(); tCtx.restore(); return; }
+      tCtx.strokeStyle = "#fffaf8"; tCtx.lineCap = "round"; tCtx.lineWidth = Math.max(0.75, r * 0.115);
+      const step = (Math.PI * 2) / 6;
+      tCtx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = i * step, cos = Math.cos(a), sin = Math.sin(a);
+        tCtx.moveTo(0, 0); tCtx.lineTo(cos * r, sin * r);
+        if (variant === 1) {
+          const bx = cos * r * 0.52, by = sin * r * 0.52, bl = r * 0.32;
+          tCtx.moveTo(bx, by); tCtx.lineTo(bx + Math.cos(a + 0.68) * bl, by + Math.sin(a + 0.68) * bl);
+          tCtx.moveTo(bx, by); tCtx.lineTo(bx + Math.cos(a - 0.68) * bl, by + Math.sin(a - 0.68) * bl);
+        } else {
+          const bx1 = cos * r * 0.42, by1 = sin * r * 0.42, bl1 = r * 0.36;
+          tCtx.moveTo(bx1, by1); tCtx.lineTo(bx1 + Math.cos(a + 0.7) * bl1, by1 + Math.sin(a + 0.7) * bl1);
+          tCtx.moveTo(bx1, by1); tCtx.lineTo(bx1 + Math.cos(a - 0.7) * bl1, by1 + Math.sin(a - 0.7) * bl1);
+          const bx2 = cos * r * 0.72, by2 = sin * r * 0.72, bl2 = r * 0.24;
+          tCtx.moveTo(bx2, by2); tCtx.lineTo(bx2 + Math.cos(a + 0.68) * bl2, by2 + Math.sin(a + 0.68) * bl2);
+          tCtx.moveTo(bx2, by2); tCtx.lineTo(bx2 + Math.cos(a - 0.68) * bl2, by2 + Math.sin(a - 0.68) * bl2);
+        }
+      }
+      tCtx.stroke();
+      if (variant === 2) { tCtx.fillStyle = "#fffaf8"; tCtx.beginPath(); tCtx.arc(0, 0, Math.max(0.8, r * 0.14), 0, Math.PI * 2); tCtx.fill(); }
+      tCtx.restore();
+    }
+    function initSnow() {
+      snowParticles = [];
+      for (let i = 0; i < 95; i++) {
+        const angle = Math.random() * Math.PI * 2, dist = Math.sqrt(Math.random()) * 0.92;
+        snowParticles.push({ nx: Math.cos(angle) * dist, ny: Math.sin(angle) * dist, vx: (Math.random() - 0.5) * 0.004, vy: Math.random() * 0.004 + 0.002, size: Math.random() * 2.4 + 1.1, alpha: Math.random() * 0.65 + 0.35 });
+      }
+    }
+    function initAmbientPollen() {
+      ambientPollen = [];
+      for (let i = 0; i < 34; i++) ambientPollen.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.1 + 0.9, vx: (Math.random() - 0.5) * 0.25, vy: -(Math.random() * 0.42 + 0.18), alpha: Math.random() * 0.55 + 0.25, phase: Math.random() * Math.PI * 2, gold: Math.random() > 0.35 });
+    }
+
+    // GERİ SAYIM
+    function updateCountdown() {
+      const diff = HEDEF_TARIH - Date.now();
+      if (diff <= 0) {
+        countdownTimer.textContent = "00 : 00 : 00 : 00";
+        if (!finaleTriggeredByTimer && (state === "intro" || state === "globe" || state === "bloom")) { finaleTriggeredByTimer = true; triggerFinale(); }
+        return;
+      }
+      const pad = (n) => String(n).padStart(2, "0");
+      countdownTimer.textContent = `${pad(Math.floor(diff / 86400000))} : ${pad(Math.floor((diff / 3600000) % 24))} : ${pad(Math.floor((diff / 60000) % 60))} : ${pad(Math.floor((diff / 1000) % 60))}`;
+    }
+    setInterval(updateCountdown, 1000); updateCountdown();
+
+    // POLAROİD
+    function removePolaroid(entry) {
+      if (entry.removed) return;
+      entry.removed = true; clearTimeout(entry.timer);
+      entry.el.classList.remove("show"); entry.el.classList.add("leaving");
+      entry.el.style.transform = `translate(-50%, -62%) rotate(${entry.angle}deg) scale(0.92)`;
+      setTimeout(() => {
+        if (entry.video) { entry.video.pause(); entry.video.removeAttribute("src"); entry.video.load(); }
+        entry.el.remove(); activePolaroids = activePolaroids.filter((p) => p !== entry);
+      }, 720);
+    }
+    function clearAllPolaroids() { [...activePolaroids].forEach(removePolaroid); }
+    function spawnPolaroid(tapX, tapY) {
+      if (!MEDYA_LISTESI.length) return;
+      const item = MEDYA_LISTESI[mediaIndex % MEDYA_LISTESI.length]; mediaIndex++;
+      if (activePolaroids.length >= 4) removePolaroid(activePolaroids[0]);
+      const card = document.createElement("div"); card.className = "polaroid";
+      const mediaBox = document.createElement("div"); mediaBox.className = "polaroid-media";
+      const showFallback = () => { mediaBox.innerHTML = `<div class="polaroid-fallback">${item.src}<br>eklenince burada görünecek ✨</div>`; };
+      let videoEl = null;
+      if (item.type === "video") {
+        const video = document.createElement("video");
+        video.src = item.src; video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true;
+        video.setAttribute("playsinline", ""); video.setAttribute("webkit-playsinline", "");
+        video.autoplay = true; video.preload = "metadata"; video.onerror = showFallback;
+        mediaBox.appendChild(video); video.play().catch(() => {}); videoEl = video;
+      } else {
+        const img = document.createElement("img");
+        img.src = item.src; img.alt = item.caption || "Anı"; img.onerror = showFallback;
+        mediaBox.appendChild(img);
+      }
+      const cap = document.createElement("div"); cap.className = "polaroid-caption"; cap.textContent = item.caption || "";
+      card.appendChild(mediaBox); card.appendChild(cap);
+      const estW = Math.min(Math.max(W * 0.38, 134), 176), estH = estW * 1.28;
+      const cx = Math.min(Math.max(tapX, estW / 2 + 14), W - estW / 2 - 14);
+      const cy = Math.min(Math.max(tapY, estH / 2 + 68), H - estH / 2 - 120);
+      const angle = (Math.random() - 0.5) * 20;
+      card.style.left = `${cx}px`; card.style.top = `${cy}px`;
+      card.style.transform = `translate(-50%, -42%) rotate(${angle}deg) scale(0.75)`;
+      polaroidLayer.appendChild(card);
+      const entry = { el: card, video: videoEl, angle, removed: false, timer: null };
+      activePolaroids.push(entry);
+      requestAnimationFrame(() => { card.classList.add("show"); card.style.transform = `translate(-50%, -50%) rotate(${angle}deg) scale(1)`; });
+      entry.timer = setTimeout(() => removePolaroid(entry), 15000);
+    }
+
+    // ÇATLAK & CAM KIRILMASI
+    function buildCrackLines(originNx, originNy) {
+      crackLines = [];
+      for (let i = 0; i < 9; i++) {
+        let angle = (Math.PI * 2 * i) / 9 + (Math.random() - 0.5) * 0.42, cx = originNx, cy = originNy;
+        const pts = [{ x: cx, y: cy }];
+        for (let s = 0; s < 5; s++) {
+          angle += (Math.random() - 0.5) * 0.55;
+          cx += Math.cos(angle) * (0.22 + Math.random() * 0.16);
+          cy += Math.sin(angle) * (0.22 + Math.random() * 0.16);
+          pts.push({ x: cx, y: cy });
+          if ((s === 1 || s === 2) && Math.random() > 0.35) {
+            let bA = angle + (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45), bx = cx, by = cy;
+            const bPts = [{ x: bx, y: by }];
+            for (let b = 0; b < 2; b++) {
+              bA += (Math.random() - 0.5) * 0.4;
+              bx += Math.cos(bA) * (0.18 + Math.random() * 0.14);
+              by += Math.sin(bA) * (0.18 + Math.random() * 0.14);
+              bPts.push({ x: bx, y: by });
+            }
+            crackLines.push({ pts: bPts, delay: 0.16 + s * 0.15, width: 1.1 });
+          }
+        }
+        crackLines.push({ pts, delay: i * 0.025, width: i % 2 === 0 ? 1.85 : 1.35 });
+      }
+    }
+    function spawnGlassShards() {
+      glassShards = [];
+      const cx = globe.x, cy = globe.y, r = globe.r * globe.scale;
+      [{ rIn: 0, rOut: r * 0.42, slices: 8 }, { rIn: r * 0.40, rOut: r * 0.74, slices: 12 }, { rIn: r * 0.72, rOut: r, slices: 16 }].forEach((ring) => {
+        for (let i = 0; i < ring.slices; i++) {
+          const a0 = (Math.PI * 2 * i) / ring.slices + (Math.random() - 0.5) * 0.14;
+          const a1 = (Math.PI * 2 * (i + 1)) / ring.slices + (Math.random() - 0.5) * 0.14;
+          const aMid = (a0 + a1) / 2, r0 = Math.max(0, ring.rIn * (0.94 + Math.random() * 0.12)), r1 = ring.rOut * (0.95 + Math.random() * 0.1);
+          const p0 = { x: Math.cos(a0) * r0, y: Math.sin(a0) * r0 }, p1 = { x: Math.cos(aMid) * r1, y: Math.sin(aMid) * r1 };
+          const p2 = { x: Math.cos(a1) * r0, y: Math.sin(a1) * r0 }, p3 = { x: Math.cos(a1) * r1 * 0.96, y: Math.sin(a1) * r1 * 0.96 };
+          const verts = ring.rIn === 0 ? [p0, p1, p3] : [p0, p1, p3, p2];
+          let mx = 0, my = 0; verts.forEach((v) => { mx += v.x; my += v.y; }); mx /= verts.length; my /= verts.length;
+          const outA = Math.atan2(my, mx), spd = 2.4 + Math.random() * 4.6;
+          glassShards.push({ x: cx + mx, y: cy + my, vx: Math.cos(outA) * spd + (Math.random() - 0.5) * 1.6, vy: Math.sin(outA) * spd - (1.8 + Math.random() * 2.2), rot: 0, vRot: (Math.random() - 0.5) * 0.18, verts: verts.map((v) => ({ x: v.x - mx, y: v.y - my })), alpha: 0.92, goldTint: Math.random() > 0.58, decay: 0.008 + Math.random() * 0.006 });
+        }
+      });
+      spawnBloomBurst(cx, cy, 42, 5.4);
+    }
+    function spawnBloomBurst(x, y, count = 18, maxSpeed = 3.2) {
+      const palette = ["#fff4b8", "#ffd85a", "#ffb6d0", "#ffe4ee", "#f5d393"];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, spd = Math.random() * maxSpeed + 0.6;
+        bloomSparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 0.5, size: Math.random() * 2.8 + 1.2, color: palette[Math.floor(Math.random() * palette.length)], alpha: 1, decay: Math.random() * 0.015 + 0.009 });
+      }
+    }
+    function triggerShatter(tapX, tapY) {
+      if (state !== "globe") return;
+      startMusic(); state = "shattering"; shatterStartTime = performance.now();
+      shardsSpawned = false; shatterFlash = 0; baseOpacity = 1; baseDropY = 0;
+      buildCrackLines(Math.max(-0.6, Math.min(0.6, (tapX - globe.x) / globe.r)), Math.max(-0.6, Math.min(0.6, (tapY - globe.y) / globe.r)));
+      globe.glowPulse = 1.4; globe.shakeOffset = 1.3;
+      bottomUI.classList.add("fade-out"); countdownWrap.classList.add("fade-out");
+    }
+
+    // SAHNE & MODAL ETKİLEŞİMLERİ
+    function stirSnow() {
+      globe.glowPulse = 1; globe.shakeOffset = 1;
+      for (const p of snowParticles) {
+        const a = Math.random() * Math.PI * 2, pw = Math.random() * 0.045 + 0.015;
+        p.vx += Math.cos(a) * pw; p.vy -= Math.abs(Math.sin(a)) * pw * 1.15;
+      }
+    }
+    function updateTapProgress() {
+      const shown = noteIndex + 1, total = NOTLAR.length;
+      if (shown < total) { tapProgress.classList.remove("break-ready"); tapProgress.textContent = `${shown} / ${total} · Devam etmek için küreye dokun`; }
+      else { tapProgress.classList.add("break-ready"); tapProgress.textContent = "Tüm notlar açıldı · kırmak için son kez dokun ✨"; }
+    }
+    function showNextNote() {
+      if (allNotesRead) return;
+      noteIndex++; noteCard.classList.remove("visible");
+      setTimeout(() => { noteText.textContent = NOTLAR[noteIndex]; noteCard.classList.add("visible"); }, 170);
+      starDots[noteIndex].classList.add("lit");
+      if (noteIndex === NOTLAR.length - 1) { allNotesRead = true; hairlineCrackShown = true; buildCrackLines(0.24, -0.32); }
+      updateTapProgress();
+    }
+    function handleGlobeTap(tapX, tapY) {
+      startMusic();
+      if (state === "intro") {
+        stirSnow(); state = "globe"; hintText.style.display = "none"; noteCard.style.display = "flex"; starsRow.style.display = "flex"; tapProgress.style.display = "block"; showNextNote();
+      } else if (state === "globe") {
+        if (allNotesRead) triggerShatter(tapX, tapY); else { stirSnow(); showNextNote(); }
+      }
+    }
+    function triggerFinale() {
+      if (state === "transition" || state === "finale") return;
+      startMusic(); clearTimeout(bloomFooterTimer); state = "transition";
+      countdownWrap.classList.add("fade-out"); bottomUI.classList.add("fade-out");
+      bloomHeader.classList.remove("visible"); bloomFooter.classList.remove("visible");
+      setTimeout(() => {
+        state = "finale"; finaleOverlay.classList.add("visible"); backBtn.classList.remove("hidden"); topBar.classList.add("with-back"); memoriesDock.classList.add("visible");
+        launchFirework(W * 0.28, H * 0.26); setTimeout(() => launchFirework(W * 0.72, H * 0.24), 450); setTimeout(() => launchFirework(W * 0.5, H * 0.2), 950);
+      }, 950);
+    }
+    function returnToGlobe() {
+      closeMemories(); closeSnowman(); closeFinalWord(); clearAllPolaroids(); clearTimeout(bloomFooterTimer);
+      state = "intro"; noteIndex = -1; allNotesRead = false; hairlineCrackShown = false; crackLines = []; glassShards = [];
+      shardsSpawned = false; shatterFlash = 0; baseOpacity = 1; baseDropY = 0; bloomProgress = 0; bloomSparks = []; bouquetWind = 0; bouquetWindVel = 0;
+      globe.scale = 1; globe.opacity = 1;
+      starDots.forEach((d) => d.classList.remove("lit"));
+      hintText.style.display = "block"; noteCard.style.display = "none"; noteCard.classList.remove("visible");
+      starsRow.style.display = "none"; tapProgress.style.display = "none"; tapProgress.classList.remove("break-ready");
+      finaleOverlay.classList.remove("visible"); backBtn.classList.add("hidden"); topBar.classList.remove("with-back");
+      memoriesDock.classList.remove("visible"); bloomHeader.classList.remove("visible"); bloomFooter.classList.remove("visible");
+      countdownWrap.classList.remove("fade-out"); bottomUI.classList.remove("fade-out"); stirSnow();
+    }
+
+    function openMemories() { closeSnowman(); closeFinalWord(); memoriesOpen = true; memoriesModal.classList.add("open"); }
+    function closeMemories() { memoriesOpen = false; memoriesModal.classList.remove("open"); }
+    function openFinalWord() { startMusic(); closeMemories(); closeSnowman(); finalWordOpen = true; finalWordScroll.scrollTop = 0; finalWordModal.classList.add("open"); }
+    function closeFinalWord() { finalWordOpen = false; finalWordModal.classList.remove("open"); }
+    function openSnowman() { startMusic(); closeMemories(); closeFinalWord(); snowmanOpen = true; snowmanModal.classList.add("open"); requestAnimationFrame(() => { resizeSnowmanCanvas(); updateSnowmanLabels(); }); }
+    function closeSnowman() { snowmanOpen = false; snowmanModal.classList.remove("open"); smDragging = false; snowmanCanvas.classList.remove("grabbing"); }
+
+    startFinaleBtn.addEventListener("click", (e) => { e.stopPropagation(); triggerFinale(); });
+    backBtn.addEventListener("click", (e) => { e.stopPropagation(); returnToGlobe(); });
+    memoriesBtn.addEventListener("click", (e) => { e.stopPropagation(); openMemories(); });
+    closeModalBtn.addEventListener("click", (e) => { e.stopPropagation(); closeMemories(); });
+    memoriesModal.addEventListener("click", (e) => { if (e.target === memoriesModal) closeMemories(); });
+    finalWordBtn.addEventListener("click", (e) => { e.stopPropagation(); openFinalWord(); });
+    closeFinalWordBtn.addEventListener("click", (e) => { e.stopPropagation(); closeFinalWord(); });
+    finalWordModal.addEventListener("click", (e) => { if (e.target === finalWordModal) closeFinalWord(); });
+    [globeSnowmanBtn, bloomSnowmanBtn, finaleSnowmanBtn].forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); openSnowman(); }));
+    closeSnowmanBtn.addEventListener("click", (e) => { e.stopPropagation(); closeSnowman(); });
+    snowmanModal.addEventListener("click", (e) => { if (e.target === snowmanModal) closeSnowman(); });
+
+    canvas.addEventListener("click", (e) => {
+      if (memoriesOpen || snowmanOpen || finalWordOpen) return;
+      const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (state === "intro" || state === "globe") {
+        if (Math.hypot(x - globe.x, y - globe.y) <= globe.r * 1.28) handleGlobeTap(x, y);
+      } else if (state === "bloom") {
+        bouquetWindVel += (x < W / 2 ? 1 : -1) * 0.032; spawnBloomBurst(x, y, 22, 3.6);
+      } else if (state === "finale") {
+        burstFirework(x, y); spawnPolaroid(x, y);
+      }
+    });
+
+    // KARDAN ADAM YAPMA SİSTEMİ
+    let smW = 360, smH = 440, smPhase = 0, smBallSub = "gather", smRollProgress = 0;
+    let smBallX = 0, smBallY = 0, smBallRot = 0, smDragging = false, smPointerId = null;
+    let smLastX = 0, smLastY = 0, smDownX = 0, smDownY = 0, smDownTime = 0;
+    let smTrack = [], smPuffs = [], smSnow = [], smWaveTime = -9999;
+    let smPlaced = [false, false, false, false, false];
+    let smAnim = { ball0: 0, ball1: 0, ball2: 0, arms: 0, buttons: 0, face: 0, nose: 0, scarf: 0 };
+
+    function getSmLayout() {
+      const groundY = smH * 0.67, u = Math.min(smW * 0.84, smH * 0.74, 290);
+      const r0 = u * 0.18, r1 = u * 0.135, r2 = u * 0.105, cx = smW / 2;
+      const y0 = groundY - r0 * 0.76, y1 = y0 - r0 * 0.82 - r1 * 0.72, y2 = y1 - r1 * 0.82 - r2 * 0.74;
+      return { cx, groundY, u, r0, r1, r2, y0, y1, y2, gatherY: groundY + (smH - groundY) * 0.54 };
+    }
+    function resizeSnowmanCanvas() {
+      const rect = snowmanCanvas.parentElement.getBoundingClientRect();
+      smW = Math.max(240, rect.width || 360); smH = Math.max(300, rect.height || 420);
+      const ld = Math.min(window.devicePixelRatio || 1, 2);
+      snowmanCanvas.width = smW * ld; snowmanCanvas.height = smH * ld; smCtx.setTransform(ld, 0, 0, ld, 0, 0);
+      initSmSnow(); resetCurrentSmItemPos();
+    }
+    function initSmSnow() {
+      smSnow = [];
+      for (let i = 0; i < 34; i++) {
+        const d = Math.random();
+        smSnow.push({ x: Math.random() * smW, y: Math.random() * smH, r: d > 0.45 ? 3.8 + d * 3.8 : 1.2 + d * 1.4, variant: d > 0.72 ? 2 : (d > 0.45 ? 1 : 0), vy: Math.random() * 0.48 + 0.22, rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * 0.008, phase: Math.random() * Math.PI * 2, alpha: 0.28 + d * 0.32 });
+      }
+    }
+    function resetCurrentSmItemPos() {
+      const L = getSmLayout();
+      smBallX = smPhase === 1 ? L.cx - L.u * 0.28 : (smPhase === 2 ? L.cx + L.u * 0.28 : L.cx);
+      smBallY = L.gatherY;
+    }
+    function updateSnowmanLabels() {
+      snowmanStepsDots.forEach((dot, idx) => { dot.classList.toggle("done", idx < smPhase); dot.classList.toggle("current", idx === smPhase && smPhase < 5); });
+      resetSnowmanBtn.classList.toggle("hidden", !(smPhase > 0 || smRollProgress > 0.05));
+      if (smPhase === 0) { snowmanSubtitle.textContent = "1 / 5 · Alt gövde"; snowmanHintPill.textContent = smBallSub === "gather" ? "Parmağını karda sürükleyerek topu büyüt ↔" : "Alt gövde hazır · yukarı sürükleyip bırak ↑"; }
+      else if (smPhase === 1) { snowmanSubtitle.textContent = "2 / 5 · Orta gövde"; snowmanHintPill.textContent = smBallSub === "gather" ? "İkinci top için karı tekrar sürükle ↔" : "Üstüne bırak · elleri ve düğmeleri gelecek ✨"; }
+      else if (smPhase === 2) { snowmanSubtitle.textContent = "3 / 5 · Baş"; snowmanHintPill.textContent = smBallSub === "gather" ? "Baş için biraz daha kar topla ↔" : "En üste bırak · gözleri ve yüzü gelecek ✨"; }
+      else if (smPhase === 3) { snowmanSubtitle.textContent = "4 / 5 · Havuç burun"; snowmanHintPill.textContent = "Havuç burnu sürükleyip yüzüne bırak 🥕"; }
+      else if (smPhase === 4) { snowmanSubtitle.textContent = "5 / 5 · Sıcak atkı"; snowmanHintPill.textContent = "Atkıyı sürükleyip boynuna sar 🧣"; }
+      else { snowmanSubtitle.textContent = "Tamamlandı · 2027'ye hazır"; snowmanHintPill.textContent = "Harika oldu! Ona dokundukça el sallar ✨"; }
+    }
+    function resetSnowman() {
+      smPhase = 0; smBallSub = "gather"; smRollProgress = 0; smBallRot = 0; smTrack = []; smPuffs = []; smDragging = false;
+      smPlaced = [false, false, false, false, false];
+      smAnim = { ball0: 0, ball1: 0, ball2: 0, arms: 0, buttons: 0, face: 0, nose: 0, scarf: 0 };
+      resetCurrentSmItemPos(); updateSnowmanLabels();
+    }
+    resetSnowmanBtn.addEventListener("click", (e) => { e.stopPropagation(); resetSnowman(); });
+
+    function spawnSmPuff(x, y, count = 14, goldMix = false) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, spd = Math.random() * 2.8 + 0.6;
+        smPuffs.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 0.8, r: Math.random() * 3.0 + 1.4, color: (goldMix && i % 2 === 0) ? "#f5d393" : (goldMix && i % 3 === 0 ? "#f4b6c2" : "#ffffff"), alpha: 0.95, decay: 0.018 + Math.random() * 0.015 });
+      }
+    }
+    function advanceSnowmanPhase() {
+      const L = getSmLayout();
+      if (smPhase === 0) { smPlaced[0] = true; spawnSmPuff(L.cx, L.y0, 20, false); smPhase = 1; }
+      else if (smPhase === 1) { smPlaced[1] = true; spawnSmPuff(L.cx, L.y1, 22, true); smPhase = 2; }
+      else if (smPhase === 2) { smPlaced[2] = true; spawnSmPuff(L.cx, L.y2, 24, true); smPhase = 3; }
+      else if (smPhase === 3) { smPlaced[3] = true; spawnSmPuff(L.cx, L.y2 + 2, 18, true); smPhase = 4; }
+      else if (smPhase === 4) { smPlaced[4] = true; spawnSmPuff(L.cx, L.y1 - L.r1 * 0.72, 32, true); smPhase = 5; smWaveTime = performance.now(); }
+      smBallSub = "gather"; smRollProgress = 0; smTrack = []; resetCurrentSmItemPos(); updateSnowmanLabels();
+    }
+    function getSmPt(e) { const r = snowmanCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+    snowmanCanvas.addEventListener("pointerdown", (e) => {
+      if (!snowmanOpen) return;
+      e.preventDefault(); const pt = getSmPt(e); smPointerId = e.pointerId;
+      try { snowmanCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      smDragging = true; smLastX = pt.x; smLastY = pt.y; smDownX = pt.x; smDownY = pt.y; smDownTime = performance.now();
+      snowmanCanvas.classList.add("grabbing");
+      const L = getSmLayout();
+      if (smPhase === 5) { smWaveTime = performance.now(); spawnSmPuff(pt.x, pt.y, 16, true); return; }
+      if (smPhase <= 2 && smBallSub === "gather" && pt.y >= L.groundY - 22) { smBallX = Math.max(38, Math.min(smW - 38, pt.x)); smBallY = L.gatherY; }
+      else if (((smPhase <= 2 && smBallSub === "place") || smPhase === 3 || smPhase === 4) && Math.hypot(pt.x - smBallX, pt.y - smBallY) < 76) { smBallX = pt.x; smBallY = pt.y; }
+    });
+    snowmanCanvas.addEventListener("pointermove", (e) => {
+      if (!smDragging || e.pointerId !== smPointerId || !snowmanOpen) return;
+      e.preventDefault(); const pt = getSmPt(e), dx = pt.x - smLastX, dy = pt.y - smLastY;
+      smLastX = pt.x; smLastY = pt.y; const L = getSmLayout();
+      if (smPhase <= 2 && smBallSub === "gather") {
+        const cx = Math.max(36, Math.min(smW - 36, pt.x)), cy = Math.max(L.groundY + 18, Math.min(smH - 26, pt.y));
+        const rd = Math.abs(cx - smBallX) + Math.abs(dy) * 0.45;
+        smBallX = cx; smBallY = L.gatherY + (cy - L.gatherY) * 0.25; smBallRot += dx * 0.055;
+        if (rd > 0.5) {
+          smRollProgress = Math.min(1, smRollProgress + rd / Math.max(150, smW * 0.56));
+          if (Math.random() < 0.48) spawnSmPuff(smBallX, smBallY + 16, 1, false);
+          smTrack.push({ x: smBallX, y: L.gatherY + 12, w: 12 + smRollProgress * 22, alpha: 0.46 });
+          if (smTrack.length > 48) smTrack.shift();
+          updateSnowmanLabels();
+        }
+        if (smRollProgress >= 1) { smBallSub = "place"; spawnSmPuff(smBallX, smBallY, 16, true); updateSnowmanLabels(); }
+      } else if ((smPhase <= 2 && smBallSub === "place") || smPhase === 3 || smPhase === 4) {
+        if (Math.hypot(dx, dy) > 0) { smBallX = Math.max(24, Math.min(smW - 24, pt.x)); smBallY = Math.max(40, Math.min(smH - 24, pt.y)); }
+      }
+    });
+    function finishSmPointer(e) {
+      if (!smDragging || e.pointerId !== smPointerId) return;
+      try { snowmanCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      const pt = getSmPt(e), isQuickTap = Math.hypot(pt.x - smDownX, pt.y - smDownY) < 14 && (performance.now() - smDownTime) < 360, L = getSmLayout();
+      if (smPhase <= 2 && smBallSub === "place") {
+        const ty = smPhase === 0 ? L.y0 : (smPhase === 1 ? L.y1 : L.y2);
+        if (Math.hypot(smBallX - L.cx, smBallY - ty) < 105 || smBallY < L.groundY + 16 || isQuickTap) advanceSnowmanPhase();
+        else { smBallX = L.cx; smBallY = L.gatherY; }
+      } else if (smPhase === 3) {
+        if (Math.hypot(smBallX - L.cx, smBallY - L.y2) < 110 || smBallY < L.groundY + 10 || isQuickTap) advanceSnowmanPhase();
+        else { smBallX = L.cx; smBallY = L.gatherY; }
+      } else if (smPhase === 4) {
+        if (Math.hypot(smBallX - L.cx, smBallY - (L.y1 - L.r1 * 0.72)) < 120 || smBallY < L.groundY + 10 || isQuickTap) advanceSnowmanPhase();
+        else { smBallX = L.cx; smBallY = L.gatherY; }
+      }
+      smDragging = false; smPointerId = null; snowmanCanvas.classList.remove("grabbing");
+    }
+    snowmanCanvas.addEventListener("pointerup", finishSmPointer);
+    snowmanCanvas.addEventListener("pointercancel", finishSmPointer);
+
+    function drawSnowball(x, y, r, rot, goldenGlow) {
+      smCtx.save(); smCtx.translate(x, y);
+      if (goldenGlow > 0) {
+        const h = smCtx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.48);
+        h.addColorStop(0, `rgba(245, 211, 147, ${0.42 * goldenGlow})`); h.addColorStop(1, "rgba(245, 211, 147, 0)");
+        smCtx.fillStyle = h; smCtx.beginPath(); smCtx.arc(0, 0, r * 1.48, 0, Math.PI * 2); smCtx.fill();
+      }
+      smCtx.fillStyle = "rgba(42, 22, 32, 0.22)"; smCtx.beginPath(); smCtx.ellipse(0, r * 0.88, r * 0.72, r * 0.2, 0, 0, Math.PI * 2); smCtx.fill();
+      const g = smCtx.createRadialGradient(-r * 0.3, -r * 0.32, r * 0.08, 0, 0, r * 1.05);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(0.68, "#f5eef1"); g.addColorStop(1, "#cfc3cd");
+      smCtx.fillStyle = g; smCtx.beginPath(); smCtx.arc(0, 0, r, 0, Math.PI * 2); smCtx.fill();
+      if (rot !== 0) {
+        smCtx.save(); smCtx.rotate(rot); smCtx.fillStyle = "rgba(206, 192, 204, 0.5)";
+        smCtx.beginPath(); smCtx.arc(-r * 0.28, -r * 0.16, Math.max(1.2, r * 0.06), 0, Math.PI * 2); smCtx.arc(r * 0.32, r * 0.14, Math.max(1.1, r * 0.05), 0, Math.PI * 2); smCtx.arc(-r * 0.08, r * 0.34, Math.max(1.0, r * 0.045), 0, Math.PI * 2); smCtx.fill(); smCtx.restore();
+      }
+      smCtx.restore();
+    }
+    function drawCarrotNose(x, y, scale, angle) {
+      smCtx.save(); smCtx.translate(x, y); smCtx.rotate(angle); smCtx.scale(scale, scale);
+      smCtx.strokeStyle = "#4d8a55"; smCtx.lineWidth = 2; smCtx.lineCap = "round";
+      smCtx.beginPath(); smCtx.moveTo(-2, 0); smCtx.lineTo(-9, -4); smCtx.moveTo(-2, 0); smCtx.lineTo(-10, 1); smCtx.stroke();
+      const cg = smCtx.createLinearGradient(0, -6, 26, 6);
+      cg.addColorStop(0, "#ffa545"); cg.addColorStop(0.55, "#f07b1f"); cg.addColorStop(1, "#cc5810");
+      smCtx.fillStyle = cg; smCtx.beginPath(); smCtx.moveTo(-2, -6); smCtx.quadraticCurveTo(18, -3, 28, 1); smCtx.quadraticCurveTo(18, 5, -2, 6); smCtx.closePath(); smCtx.fill();
+      smCtx.strokeStyle = "rgba(180, 74, 12, 0.45)"; smCtx.lineWidth = 1;
+      smCtx.beginPath(); smCtx.moveTo(6, -3); smCtx.lineTo(6, 2); smCtx.moveTo(14, -2); smCtx.lineTo(14, 2); smCtx.stroke(); smCtx.restore();
+    }
+    function drawScarfLoose(x, y, scale) {
+      smCtx.save(); smCtx.translate(x, y); smCtx.scale(scale, scale);
+      const gl = smCtx.createRadialGradient(0, 0, 8, 0, 0, 56);
+      gl.addColorStop(0, "rgba(244, 182, 194, 0.35)"); gl.addColorStop(1, "rgba(244, 182, 194, 0)");
+      smCtx.fillStyle = gl; smCtx.beginPath(); smCtx.arc(0, 0, 56, 0, Math.PI * 2); smCtx.fill();
+      smCtx.strokeStyle = "#f4b6c2"; smCtx.lineWidth = 16; smCtx.lineCap = "round";
+      smCtx.beginPath(); smCtx.moveTo(-36, 4); smCtx.quadraticCurveTo(0, -10, 36, 4); smCtx.stroke();
+      smCtx.strokeStyle = "#f5d393"; smCtx.lineWidth = 4; smCtx.setLineDash([8, 10]);
+      smCtx.beginPath(); smCtx.moveTo(-30, 3); smCtx.quadraticCurveTo(0, -9, 30, 3); smCtx.stroke(); smCtx.setLineDash([]);
+      smCtx.strokeStyle = "#fdf6ee"; smCtx.lineWidth = 2;
+      smCtx.beginPath(); smCtx.moveTo(-40, 0); smCtx.lineTo(-47, 1); smCtx.moveTo(-39, 6); smCtx.lineTo(-46, 8); smCtx.moveTo(40, 0); smCtx.lineTo(47, 1); smCtx.moveTo(39, 6); smCtx.lineTo(46, 8); smCtx.stroke(); smCtx.restore();
+    }
+    function drawBranchArm(x0, y0, dir, scale, waveAngle) {
+      if (scale <= 0.01) return;
+      smCtx.save(); smCtx.translate(x0, y0); smCtx.rotate(waveAngle * dir); smCtx.scale(dir * scale, scale);
+      smCtx.strokeStyle = "#6e4633"; smCtx.lineWidth = 4.6; smCtx.lineCap = "round"; smCtx.lineJoin = "round";
+      smCtx.beginPath(); smCtx.moveTo(0, 0); smCtx.quadraticCurveTo(22, -6, 46, -24); smCtx.stroke();
+      smCtx.lineWidth = 3.2; smCtx.beginPath(); smCtx.moveTo(34, -15); smCtx.lineTo(46, -34); smCtx.moveTo(46, -24); smCtx.lineTo(58, -22); smCtx.moveTo(38, -18); smCtx.lineTo(51, -10); smCtx.stroke(); smCtx.restore();
+    }
+    function drawSnowmanDashedTarget(x, y, r, time, fromY) {
+      const pulse = 0.65 + 0.35 * Math.sin(time * 0.006);
+      smCtx.save(); smCtx.strokeStyle = `rgba(245, 211, 147, ${0.85 * pulse})`; smCtx.lineWidth = 2.2; smCtx.setLineDash([6, 6]);
+      smCtx.beginPath(); smCtx.arc(x, y, r, 0, Math.PI * 2); smCtx.stroke(); smCtx.setLineDash([]);
+      smCtx.fillStyle = `rgba(245, 211, 147, ${0.09 * pulse})`; smCtx.beginPath(); smCtx.arc(x, y, r, 0, Math.PI * 2); smCtx.fill();
+      if (fromY !== null) {
+        const ay = (y + r + fromY) / 2 + Math.sin(time * 0.007) * 5;
+        smCtx.strokeStyle = `rgba(244, 182, 194, ${0.72 * pulse})`; smCtx.lineWidth = 2; smCtx.lineCap = "round";
+        smCtx.beginPath(); smCtx.moveTo(x, ay + 12); smCtx.lineTo(x, ay - 8); smCtx.moveTo(x - 6, ay - 2); smCtx.lineTo(x, ay - 8); smCtx.lineTo(x + 6, ay - 2); smCtx.stroke();
+      }
+      smCtx.restore();
+    }
+    function updateAndDrawSnowman(time) {
+      if (!snowmanOpen) return;
+      const L = getSmLayout(), es = (c, t) => c + (t - c) * 0.16;
+      smAnim.ball0 = es(smAnim.ball0, smPlaced[0] ? 1 : 0); smAnim.ball1 = es(smAnim.ball1, smPlaced[1] ? 1 : 0);
+      smAnim.arms = es(smAnim.arms, smPlaced[1] ? 1 : 0); smAnim.buttons = es(smAnim.buttons, smPlaced[1] ? 1 : 0);
+      smAnim.ball2 = es(smAnim.ball2, smPlaced[2] ? 1 : 0); smAnim.face = es(smAnim.face, smPlaced[2] ? 1 : 0);
+      smAnim.nose = es(smAnim.nose, smPlaced[3] ? 1 : 0); smAnim.scarf = es(smAnim.scarf, smPlaced[4] ? 1 : 0);
+
+      const sky = smCtx.createLinearGradient(0, 0, 0, smH);
+      sky.addColorStop(0, "#0e080b"); sky.addColorStop(0.55, "#1a0f14"); sky.addColorStop(1, "#2e1922");
+      smCtx.fillStyle = sky; smCtx.fillRect(0, 0, smW, smH);
+
+      smCtx.fillStyle = "rgba(255, 244, 224, 0.55)";
+      for (let i = 0; i < 16; i++) {
+        smCtx.globalAlpha = 0.35 * (0.4 + 0.6 * Math.sin(time * 0.002 + i * 1.7));
+        smCtx.beginPath(); smCtx.arc(((i * 73) % (smW - 20)) + 10, ((i * 41) % (L.groundY * 0.68)) + 14, i % 3 === 0 ? 1.6 : 1.0, 0, Math.PI * 2); smCtx.fill();
+      }
+      smCtx.globalAlpha = 1;
+
+      smCtx.fillStyle = "#e3d6dc"; smCtx.beginPath(); smCtx.moveTo(0, L.groundY + 12);
+      smCtx.quadraticCurveTo(smW * 0.25, L.groundY - 12, smW * 0.52, L.groundY + 4);
+      smCtx.quadraticCurveTo(smW * 0.80, L.groundY - 10, smW, L.groundY + 10);
+      smCtx.lineTo(smW, smH); smCtx.lineTo(0, smH); smCtx.closePath(); smCtx.fill();
+
+      const sg = smCtx.createLinearGradient(0, L.groundY, 0, smH);
+      sg.addColorStop(0, "#faf4f6"); sg.addColorStop(0.45, "#efe5e9"); sg.addColorStop(1, "#d5c4cc");
+      smCtx.fillStyle = sg; smCtx.beginPath(); smCtx.moveTo(0, L.groundY + 14);
+      smCtx.quadraticCurveTo(smW * 0.5, L.groundY - 18, smW, L.groundY + 14);
+      smCtx.lineTo(smW, smH); smCtx.lineTo(0, smH); smCtx.closePath(); smCtx.fill();
+
+      for (let i = smTrack.length - 1; i >= 0; i--) {
+        const tr = smTrack[i]; tr.alpha -= 0.004;
+        if (tr.alpha <= 0) { smTrack.splice(i, 1); continue; }
+        smCtx.fillStyle = `rgba(182, 160, 172, ${tr.alpha})`; smCtx.beginPath(); smCtx.ellipse(tr.x, tr.y, tr.w, 6, 0, 0, Math.PI * 2); smCtx.fill();
+      }
+      if (smPhase === 5) {
+        const fg = 0.25 + 0.06 * Math.sin(time * 0.003), hg = smCtx.createRadialGradient(L.cx, L.y1, 10, L.cx, L.y1, L.u * 0.65);
+        hg.addColorStop(0, `rgba(245, 211, 147, ${fg})`); hg.addColorStop(0.55, `rgba(244, 182, 194, ${fg * 0.45})`); hg.addColorStop(1, "rgba(0,0,0,0)");
+        smCtx.fillStyle = hg; smCtx.beginPath(); smCtx.arc(L.cx, L.y1, L.u * 0.65, 0, Math.PI * 2); smCtx.fill();
+      }
+
+      const wAge = (performance.now() - smWaveTime) / 1000;
+      const wOsc = wAge < 2.2 ? Math.sin(wAge * 13) * 0.34 * Math.exp(-wAge * 0.9) : Math.sin(time * 0.002) * 0.04;
+      const bobY = (smPhase === 5 && wAge < 0.7) ? -Math.abs(Math.sin(wAge * 9)) * 7 : 0;
+
+      if (smAnim.ball0 > 0.01) drawSnowball(L.cx, L.y0 + bobY * 0.3, L.r0 * (0.65 + 0.35 * smAnim.ball0), 0, 0);
+      if (smAnim.arms > 0.01) { drawBranchArm(L.cx - L.r1 * 0.85, L.y1 + bobY * 0.7 - 2, -1, smAnim.arms, wOsc); drawBranchArm(L.cx + L.r1 * 0.85, L.y1 + bobY * 0.7 - 2, 1, smAnim.arms, -wOsc); }
+      if (smAnim.ball1 > 0.01) drawSnowball(L.cx, L.y1 + bobY * 0.7, L.r1 * (0.65 + 0.35 * smAnim.ball1), 0, 0);
+      if (smAnim.buttons > 0.02) { smCtx.fillStyle = "#2b2029"; [-0.22, 0.16, 0.50].forEach((o) => { smCtx.beginPath(); smCtx.arc(L.cx, L.y1 + L.r1 * o + bobY * 0.7, Math.max(2.6, L.r1 * 0.09) * smAnim.buttons, 0, Math.PI * 2); smCtx.fill(); }); }
+      if (smAnim.ball2 > 0.01) drawSnowball(L.cx, L.y2 + bobY, L.r2 * (0.65 + 0.35 * smAnim.ball2), 0, 0);
+      if (smAnim.face > 0.02) {
+        const fs = smAnim.face, hy = L.y2 + bobY, blink = Math.sin(time * 0.0012) > 0.992 ? 0.2 : 1;
+        smCtx.fillStyle = `rgba(244, 152, 174, ${0.52 * fs})`; smCtx.beginPath(); smCtx.ellipse(L.cx - L.r2 * 0.5, hy + L.r2 * 0.14, L.r2 * 0.19, L.r2 * 0.11, 0, 0, Math.PI * 2); smCtx.ellipse(L.cx + L.r2 * 0.5, hy + L.r2 * 0.14, L.r2 * 0.19, L.r2 * 0.11, 0, 0, Math.PI * 2); smCtx.fill();
+        [-1, 1].forEach((sd) => {
+          const ex = L.cx + sd * L.r2 * 0.32, ey = hy - L.r2 * 0.18, er = Math.max(2.6, L.r2 * 0.115) * fs;
+          smCtx.fillStyle = "#221822"; smCtx.beginPath(); smCtx.ellipse(ex, ey, er, er * blink, 0, 0, Math.PI * 2); smCtx.fill();
+          if (blink > 0.5) { smCtx.fillStyle = "#ffffff"; smCtx.beginPath(); smCtx.arc(ex - er * 0.28, ey - er * 0.3, er * 0.32, 0, Math.PI * 2); smCtx.fill(); }
+        });
+        smCtx.fillStyle = "#2b2029";
+        for (let m = -2; m <= 2; m++) { smCtx.beginPath(); smCtx.arc(L.cx + m * L.r2 * 0.17, hy + L.r2 * (0.44 - Math.pow(Math.abs(m) / 2.2, 2) * 0.12), Math.max(1.5, L.r2 * 0.062) * fs, 0, Math.PI * 2); smCtx.fill(); }
+      }
+      if (smAnim.nose > 0.02) drawCarrotNose(L.cx + 2, L.y2 + L.r2 * 0.06 + bobY, (L.r2 / 30) * smAnim.nose, 0.06);
+      if (smAnim.scarf > 0.02) {
+        const ny = L.y1 - L.r1 * 0.72 + bobY * 0.85, sway = Math.sin(time * 0.0025) * 4;
+        smCtx.save(); smCtx.translate(L.cx, ny); smCtx.scale(smAnim.scarf, smAnim.scarf);
+        const tg = smCtx.createLinearGradient(0, 0, 26, 46); tg.addColorStop(0, "#e89aad"); tg.addColorStop(1, "#f4b6c2");
+        smCtx.fillStyle = tg; smCtx.beginPath(); smCtx.moveTo(L.r1 * 0.25, 2); smCtx.quadraticCurveTo(L.r1 * 0.42 + sway * 0.5, 24, L.r1 * 0.38 + sway, 46); smCtx.lineTo(L.r1 * 0.12 + sway, 46); smCtx.quadraticCurveTo(L.r1 * 0.14 + sway * 0.5, 24, L.r1 * 0.02, 2); smCtx.closePath(); smCtx.fill();
+        smCtx.fillStyle = "#f5d393"; smCtx.fillRect(L.r1 * 0.13 + sway * 0.86, 36, L.r1 * 0.26, 4);
+        smCtx.strokeStyle = "#fdf6ee"; smCtx.lineWidth = 1.6;
+        for (let f = 0; f < 3; f++) { const fx = L.r1 * (0.14 + f * 0.1) + sway; smCtx.beginPath(); smCtx.moveTo(fx, 46); smCtx.lineTo(fx + sway * 0.12, 52); smCtx.stroke(); }
+        smCtx.strokeStyle = "#f4b6c2"; smCtx.lineWidth = Math.max(11, L.r2 * 0.42); smCtx.lineCap = "round"; smCtx.beginPath(); smCtx.moveTo(-L.r2 * 0.88, -2); smCtx.quadraticCurveTo(0, 9, L.r2 * 0.88, -2); smCtx.stroke();
+        smCtx.strokeStyle = "#f5d393"; smCtx.lineWidth = 3; smCtx.setLineDash([7, 8]); smCtx.beginPath(); smCtx.moveTo(-L.r2 * 0.72, 0); smCtx.quadraticCurveTo(0, 9, L.r2 * 0.72, 0); smCtx.stroke(); smCtx.setLineDash([]);
+        smCtx.restore();
+      }
+
+      if (smPhase <= 2) {
+        const tR = smPhase === 0 ? L.r0 : (smPhase === 1 ? L.r1 : L.r2), tY = smPhase === 0 ? L.y0 : (smPhase === 1 ? L.y1 : L.y2);
+        if (smBallSub === "place") { drawSnowmanDashedTarget(L.cx, tY, tR * 0.96, time, smBallY - tR - 8); drawSnowball(smBallX, smBallY, tR, smBallRot, 0.85 + 0.15 * Math.sin(time * 0.008)); }
+        else {
+          const curR = tR * (0.38 + 0.62 * smRollProgress);
+          drawSnowball(smBallX, smBallY, curR, smBallRot, smRollProgress * 0.4);
+          if (smRollProgress > 0.02) { smCtx.strokeStyle = "rgba(245, 211, 147, 0.85)"; smCtx.lineWidth = 2.6; smCtx.lineCap = "round"; smCtx.beginPath(); smCtx.arc(smBallX, smBallY, curR + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * smRollProgress); smCtx.stroke(); }
+          if (smRollProgress < 0.15) {
+            const sl = Math.sin(time * 0.005) * 8;
+            smCtx.strokeStyle = "rgba(182, 130, 148, 0.78)"; smCtx.lineWidth = 2; smCtx.lineCap = "round"; smCtx.beginPath();
+            smCtx.moveTo(smBallX - curR - 14 - sl, smBallY); smCtx.lineTo(smBallX - curR - 22 - sl, smBallY); smCtx.moveTo(smBallX - curR - 17 - sl, smBallY - 5); smCtx.lineTo(smBallX - curR - 22 - sl, smBallY); smCtx.lineTo(smBallX - curR - 17 - sl, smBallY + 5);
+            smCtx.moveTo(smBallX + curR + 14 + sl, smBallY); smCtx.lineTo(smBallX + curR + 22 + sl, smBallY); smCtx.moveTo(smBallX + curR + 17 + sl, smBallY - 5); smCtx.lineTo(smBallX + curR + 22 + sl, smBallY); smCtx.lineTo(smBallX + curR + 17 + sl, smBallY + 5); smCtx.stroke();
+          }
+        }
+      } else if (smPhase === 3) { drawSnowmanDashedTarget(L.cx, L.y2 + L.r2 * 0.06, L.r2 * 0.42, time, smBallY - 18); drawCarrotNose(smBallX - 10, smBallY, 1.15, -0.18); }
+      else if (smPhase === 4) { drawSnowmanDashedTarget(L.cx, L.y1 - L.r1 * 0.72, L.r2 * 0.65, time, smBallY - 22); drawScarfLoose(smBallX, smBallY, 1.0); }
+
+      for (let i = smPuffs.length - 1; i >= 0; i--) {
+        const pf = smPuffs[i]; pf.vx *= 0.96; pf.vy += 0.04; pf.x += pf.vx; pf.y += pf.vy; pf.alpha -= pf.decay;
+        if (pf.alpha <= 0) { smPuffs.splice(i, 1); continue; }
+        smCtx.globalAlpha = pf.alpha; smCtx.fillStyle = pf.color; smCtx.beginPath(); smCtx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2); smCtx.fill();
+      }
+      smCtx.globalAlpha = 1;
+      for (const s of smSnow) {
+        s.y += s.vy; s.x += Math.sin(time * 0.001 + s.phase) * 0.25; s.rot += s.vRot;
+        if (s.y > smH + s.r + 4) { s.y = -s.r - 4; s.x = Math.random() * smW; }
+        drawSnowflake(smCtx, s.x, s.y, s.r, s.rot, s.alpha, s.variant);
+      }
+    }
+
+    // HAVAİ FİŞEKLER
+    const FIREWORK_PALETTES = [["#f5d393", "#fff4d9", "#e5a96b"], ["#f4b6c2", "#ffe3e8", "#e88fa3"], ["#ffd6a5", "#f4b6c2", "#fff6ee"], ["#e6ccb2", "#f5d393", "#ffffff"]];
+    function launchFirework(tx, ty) { fireworks.push({ x: W * (0.3 + Math.random() * 0.4), y: H + 10, tx, ty, speed: 0.055 + Math.random() * 0.02, trail: [] }); }
+    function burstFirework(x, y) {
+      const pal = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)], cnt = 48 + Math.floor(Math.random() * 24);
+      for (let i = 0; i < cnt; i++) {
+        const a = (Math.PI * 2 * i) / cnt + (Math.random() - 0.5) * 0.25, spd = Math.random() * 4.2 + 1.2;
+        sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: pal[Math.floor(Math.random() * pal.length)], alpha: 1, decay: Math.random() * 0.014 + 0.01, size: Math.random() * 2.2 + 1.1, gravity: 0.045 });
+      }
+    }
+    function burstCelebrationFirework(x, y, count = 46, maxSpeed = 4.6) {
+      const pal = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)]; celebDirty = true;
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25, spd = Math.random() * maxSpeed + 1.2;
+        celebSparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: pal[Math.floor(Math.random() * pal.length)], alpha: 1, decay: Math.random() * 0.013 + 0.009, size: Math.random() * 2.5 + 1.3, gravity: 0.05 });
+      }
+    }
+    function clearCelebrationToast() { clearTimeout(toastTimeout); celebrationToast.classList.remove("show"); }
+    function triggerScoreCelebration() {
+      celebTimeouts.forEach(clearTimeout); celebTimeouts = []; clearCelebrationToast();
+      celebrationToast.classList.add("show"); toastTimeout = setTimeout(() => celebrationToast.classList.remove("show"), 3600);
+      [{ d: 0, x: W * 0.24, y: H * 0.26, c: 52, s: 4.9 }, { d: 240, x: W * 0.76, y: H * 0.24, c: 52, s: 4.9 }, { d: 520, x: W * 0.5, y: H * 0.18, c: 64, s: 5.4 }, { d: 840, x: W * 0.22, y: H * 0.52, c: 44, s: 4.3 }, { d: 1120, x: W * 0.78, y: H * 0.48, c: 44, s: 4.3 }, { d: 1450, x: W * 0.5, y: H * 0.34, c: 60, s: 5.1 }]
+        .forEach((b) => celebTimeouts.push(setTimeout(() => burstCelebrationFirework(b.x, b.y, b.c, b.s), b.d)));
+      launchFirework(W * 0.3, H * 0.25); launchFirework(W * 0.7, H * 0.25);
+    }
+
+    // ÇİZİM: ARKA PLAN, KAR KÜRESİ & SARI LALE + PEMBE ZAMBAK BUKETİ
+    let autoFireworkTimer = 0;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+    function drawBackground(time) {
+      const grad = ctx.createRadialGradient(W / 2, H * 0.38, 20, W / 2, H * 0.5, Math.max(W, H) * 0.85);
+      grad.addColorStop(0, "#2e1922"); grad.addColorStop(0.55, "#1a0f14"); grad.addColorStop(1, "#0e080b");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      for (const s of bgStars) {
+        ctx.fillStyle = `rgba(253, 240, 224, ${s.alpha * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase))})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+      const snowDim = state === "finale" ? 0.60 : 1;
+      for (const fl of bgSnow) {
+        fl.y += fl.vy; fl.x += Math.sin(time * fl.driftSpeed + fl.phase) * fl.driftAmp; fl.rot += fl.vRot;
+        const pad = fl.r + 6;
+        if (fl.y > H + pad) { fl.y = -pad; fl.x = Math.random() * W; }
+        if (fl.x < -pad) fl.x = W + pad; if (fl.x > W + pad) fl.x = -pad;
+        drawSnowflake(ctx, fl.x, fl.y, fl.r, fl.rot, fl.alpha * snowDim, fl.variant);
+      }
+    }
+
+    function drawGlobeTulip(baseX, baseY, h, time) {
+      const sway = Math.sin(time * 0.0022) * h * 0.055, topX = baseX + sway, topY = baseY - h;
+      ctx.save();
+      const tg = ctx.createRadialGradient(topX, topY, 1, topX, topY, h * 0.55);
+      tg.addColorStop(0, "rgba(255, 224, 110, 0.32)"); tg.addColorStop(1, "rgba(255, 224, 110, 0)");
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(topX, topY, h * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#5c8c5e"; ctx.lineWidth = Math.max(1.8, h * 0.075); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.quadraticCurveTo(baseX + sway * 0.35, baseY - h * 0.5, topX, topY + h * 0.08); ctx.stroke();
+      ctx.fillStyle = "#4d7c51"; ctx.beginPath(); ctx.moveTo(baseX - 1, baseY - h * 0.08); ctx.quadraticCurveTo(baseX - h * 0.34, baseY - h * 0.42, baseX - h * 0.16 + sway * 0.4, baseY - h * 0.66); ctx.quadraticCurveTo(baseX - h * 0.02, baseY - h * 0.34, baseX, baseY - h * 0.08); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#619564"; ctx.beginPath(); ctx.moveTo(baseX + 1, baseY - h * 0.1); ctx.quadraticCurveTo(baseX + h * 0.32, baseY - h * 0.36, baseX + h * 0.18 + sway * 0.4, baseY - h * 0.6); ctx.quadraticCurveTo(baseX + h * 0.04, baseY - h * 0.32, baseX, baseY - h * 0.1); ctx.closePath(); ctx.fill();
+      drawYellowTulipHead(topX, topY, h * 0.42, sway * 0.015); ctx.restore();
+    }
+    function drawYellowTulipHead(x, y, size, tilt) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+      ctx.fillStyle = "#cc9410"; ctx.beginPath(); ctx.moveTo(0, size * 0.32); ctx.bezierCurveTo(-size * 0.48, size * 0.25, -size * 0.42, -size * 0.55, 0, -size * 0.85); ctx.bezierCurveTo(size * 0.42, -size * 0.55, size * 0.48, size * 0.25, 0, size * 0.32); ctx.closePath(); ctx.fill();
+      const lg = ctx.createLinearGradient(-size * 0.5, -size * 0.6, 0, size * 0.35); lg.addColorStop(0, "#ffe47a"); lg.addColorStop(0.55, "#f2bf2c"); lg.addColorStop(1, "#c78e0d");
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(0, size * 0.34); ctx.bezierCurveTo(-size * 0.56, size * 0.26, -size * 0.62, -size * 0.48, -size * 0.26, -size * 0.72); ctx.bezierCurveTo(-size * 0.08, -size * 0.38, 0, -size * 0.06, 0, size * 0.34); ctx.closePath(); ctx.fill();
+      const rg = ctx.createLinearGradient(size * 0.5, -size * 0.6, 0, size * 0.35); rg.addColorStop(0, "#ffdc63"); rg.addColorStop(0.55, "#e6b022"); rg.addColorStop(1, "#b8820a");
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(0, size * 0.34); ctx.bezierCurveTo(size * 0.56, size * 0.26, size * 0.62, -size * 0.48, size * 0.26, -size * 0.72); ctx.bezierCurveTo(size * 0.08, -size * 0.38, 0, -size * 0.06, 0, size * 0.34); ctx.closePath(); ctx.fill();
+      const mg = ctx.createLinearGradient(0, -size * 0.78, 0, size * 0.36); mg.addColorStop(0, "#fff0a8"); mg.addColorStop(0.45, "#f9ce3e"); mg.addColorStop(1, "#d99d14");
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.moveTo(0, size * 0.35); ctx.bezierCurveTo(-size * 0.34, size * 0.24, -size * 0.30, -size * 0.54, 0, -size * 0.80); ctx.bezierCurveTo(size * 0.30, -size * 0.54, size * 0.34, size * 0.24, 0, size * 0.35); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    function drawCrackOverlay(cx, cy, r, progress) {
+      if (!crackLines.length || progress <= 0) return;
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      crackLines.forEach((line) => {
+        const lt = Math.max(0, Math.min(1, (progress - line.delay) / 0.55));
+        if (lt <= 0) return;
+        const ms = (line.pts.length - 1) * lt, fs = Math.floor(ms), fr = ms - fs;
+        const build = () => {
+          ctx.beginPath(); ctx.moveTo(cx + line.pts[0].x * r, cy + line.pts[0].y * r);
+          for (let i = 1; i <= fs; i++) ctx.lineTo(cx + line.pts[i].x * r, cy + line.pts[i].y * r);
+          if (fs < line.pts.length - 1 && fr > 0) { const a = line.pts[fs], b = line.pts[fs + 1]; ctx.lineTo(cx + (a.x + (b.x - a.x) * fr) * r, cy + (a.y + (b.y - a.y) * fr) * r); }
+        };
+        ctx.strokeStyle = `rgba(245, 211, 147, ${0.42 * lt})`; ctx.lineWidth = line.width + 2.4; build(); ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 252, 246, ${0.9 * lt})`; ctx.lineWidth = line.width; build(); ctx.stroke();
+      });
+      ctx.restore();
+    }
+    function drawSnowGlobe(time) {
+      if (globe.opacity <= 0.01) return;
+      const shakeX = Math.sin(time * 0.055) * globe.shakeOffset * 5;
+      if (globe.shakeOffset > 0.01) globe.shakeOffset *= 0.9; else globe.shakeOffset = 0;
+      const cx = globe.x + shakeX, cy = globe.y, r = globe.r * globe.scale;
+
+      if (baseOpacity > 0.01) {
+        ctx.save(); ctx.globalAlpha = globe.opacity * baseOpacity;
+        const bw = r * 1.32, bh = r * 0.28, by = cy + r * 0.84 + baseDropY;
+        const bg = ctx.createLinearGradient(cx - bw / 2, by, cx + bw / 2, by);
+        bg.addColorStop(0, "#3b231b"); bg.addColorStop(0.35, "#6b4232"); bg.addColorStop(0.55, "#855440"); bg.addColorStop(1, "#2f1b15");
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(cx - bw * 0.42, by); ctx.lineTo(cx + bw * 0.42, by);
+        ctx.quadraticCurveTo(cx + bw * 0.52, by + bh * 0.85, cx + bw * 0.48, by + bh); ctx.lineTo(cx - bw * 0.48, by + bh);
+        ctx.quadraticCurveTo(cx - bw * 0.52, by + bh * 0.85, cx - bw * 0.42, by); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(245, 211, 147, 0.55)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - bw * 0.41, by + 4); ctx.lineTo(cx + bw * 0.41, by + 4); ctx.stroke(); ctx.restore();
+      }
+      if (shardsSpawned) return;
+
+      ctx.save(); ctx.globalAlpha = globe.opacity;
+      const gs = 0.18 + globe.glowPulse * 0.25 + Math.sin(time * 0.002) * 0.03;
+      if (globe.glowPulse > 0.01) globe.glowPulse *= 0.94;
+      const halo = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.55);
+      halo.addColorStop(0, `rgba(245, 211, 147, ${Math.min(0.65, gs)})`); halo.addColorStop(0.55, `rgba(244, 182, 194, ${Math.min(0.35, gs * 0.45)})`); halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, r * 1.55, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+      const ig = ctx.createRadialGradient(cx, cy - r * 0.2, r * 0.1, cx, cy, r);
+      ig.addColorStop(0, "#3a1e2b"); ig.addColorStop(0.65, "#24121a"); ig.addColorStop(1, "#140a0e");
+      ctx.fillStyle = ig; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      const hg = ctx.createLinearGradient(cx, cy + r * 0.3, cx, cy + r);
+      hg.addColorStop(0, "#f5ebe4"); hg.addColorStop(1, "#cbb8b4");
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.85, r * 1.1, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+
+      drawTree(cx - r * 0.49, cy + r * 0.54, r * 0.23, "#2c3d35");
+      drawTree(cx - r * 0.33, cy + r * 0.56, r * 0.16, "#364b41");
+      drawTree(cx + r * 0.48, cy + r * 0.54, r * 0.21, "#2c3d35");
+
+      const cw = r * 0.33, ch = r * 0.23, cabX = cx - cw * 0.62, cabY = cy + r * 0.37;
+      ctx.fillStyle = "#5c3a2e"; ctx.fillRect(cabX, cabY, cw, ch);
+      ctx.fillStyle = "#f7eee7"; ctx.beginPath(); ctx.moveTo(cabX - cw * 0.16, cabY + 2); ctx.lineTo(cabX + cw * 0.5, cabY - ch * 0.62); ctx.lineTo(cabX + cw * 1.16, cabY + 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = `rgba(255, 214, 130, ${0.85 + Math.sin(time * 0.005) * 0.15})`; ctx.shadowColor = "#f5d393"; ctx.shadowBlur = 12;
+      ctx.fillRect(cabX + cw * 0.34, cabY + ch * 0.35, cw * 0.32, ch * 0.34); ctx.shadowBlur = 0;
+
+      drawGlobeTulip(cx + r * 0.26, cy + r * 0.62, r * 0.25, time);
+
+      for (const p of snowParticles) {
+        p.vy += 0.00018; p.vx *= 0.985; p.vy *= 0.985;
+        if (p.vy < 0.0022 && p.vy > -0.002) p.vy = 0.0022;
+        p.nx += p.vx + Math.sin(time * 0.001 + p.size) * 0.0006; p.ny += p.vy;
+        if (p.ny > 0.72) { p.ny = -0.88 - Math.random() * 0.1; p.nx = (Math.random() - 0.5) * 1.4; p.vy = Math.random() * 0.003 + 0.0015; }
+        const dist = Math.hypot(p.nx, p.ny);
+        if (dist > 0.96) { p.nx = (p.nx / dist) * 0.95; p.ny = (p.ny / dist) * 0.95; p.vx *= -0.5; }
+        ctx.fillStyle = `rgba(255, 248, 244, ${p.alpha})`; ctx.beginPath(); ctx.arc(cx + p.nx * r, cy + p.ny * r, p.size * globe.scale, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)"; ctx.lineWidth = r * 0.045; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.87, Math.PI * 1.12, Math.PI * 1.38); ctx.stroke(); ctx.restore();
+
+      if (state === "shattering") drawCrackOverlay(cx, cy, r, Math.min(1, (performance.now() - shatterStartTime) / 620));
+      else if (hairlineCrackShown) drawCrackOverlay(cx, cy, r, 0.30);
+
+      ctx.strokeStyle = `rgba(245, 211, 147, ${0.32 + globe.glowPulse * 0.35})`; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    function drawTree(x, baseY, size, color) {
+      ctx.fillStyle = color;
+      for (let i = 0; i < 3; i++) {
+        const ly = baseY - i * (size * 0.45), w = size * (0.95 - i * 0.22), h = size * 0.72;
+        ctx.beginPath(); ctx.moveTo(x, ly - h); ctx.lineTo(x - w / 2, ly); ctx.lineTo(x + w / 2, ly); ctx.closePath(); ctx.fill();
+      }
+    }
+    function updateAndDrawShards() {
+      for (let i = glassShards.length - 1; i >= 0; i--) {
+        const sh = glassShards[i]; sh.vx *= 0.99; sh.vy += 0.14; sh.x += sh.vx; sh.y += sh.vy; sh.rot += sh.vRot; sh.alpha -= sh.decay;
+        if (sh.alpha <= 0) { glassShards.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot); ctx.globalAlpha = sh.alpha;
+        ctx.beginPath(); sh.verts.forEach((v, idx) => idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)); ctx.closePath();
+        ctx.fillStyle = sh.goldTint ? "rgba(245, 224, 178, 0.28)" : "rgba(242, 248, 255, 0.24)"; ctx.fill();
+        ctx.strokeStyle = sh.goldTint ? "rgba(255, 232, 168, 0.85)" : "rgba(255, 255, 255, 0.82)"; ctx.lineWidth = 1.1; ctx.stroke(); ctx.restore();
+      }
+    }
+    function drawBouquetLeaf(x0, y0, x1, y1, width, cA, cB) {
+      const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(-dy, dx) || 1, ux = -dy / len, uy = dx / len;
+      const mx = x0 + dx * 0.48, my = y0 + dy * 0.48, g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, cA); g.addColorStop(1, cB); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx + ux * width, my + uy * width, x1, y1);
+      ctx.quadraticCurveTo(mx - ux * width * 0.72, my - uy * width * 0.72, x0, y0); ctx.closePath(); ctx.fill();
+    }
+
+    // Pembe Zambak (Oriental Pink Lily)
+    function drawPinkLily(x, y, radius, rotation, openT) {
+      if (openT <= 0.01) return;
+      const s = easeOutCubic(openT);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rotation); ctx.scale(s, s);
+
+      const halo = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 1.48);
+      halo.addColorStop(0, "rgba(255, 168, 202, 0.34)"); halo.addColorStop(1, "rgba(255, 168, 202, 0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, radius * 1.48, 0, Math.PI * 2); ctx.fill();
+
+      for (let layer = 0; layer < 2; layer++) {
+        const isInner = layer === 1, pw = isInner ? radius * 0.31 : radius * 0.25, pl = isInner ? radius * 1.04 : radius * 0.96;
+        for (let k = 0; k < 3; k++) {
+          ctx.save(); ctx.rotate((Math.PI * 2 * k) / 3 + (isInner ? Math.PI / 3 : 0));
+          const pg = ctx.createLinearGradient(0, 0, 0, -pl);
+          if (isInner) {
+            pg.addColorStop(0, "#dce5b8"); pg.addColorStop(0.18, "#e87aa2"); pg.addColorStop(0.62, "#f7aec8"); pg.addColorStop(0.90, "#ffe4ee"); pg.addColorStop(1, "#fff6f9");
+          } else {
+            pg.addColorStop(0, "#d7e0b4"); pg.addColorStop(0.20, "#de6f98"); pg.addColorStop(0.64, "#f09ab9"); pg.addColorStop(0.92, "#ffdae7"); pg.addColorStop(1, "#fff2f6");
+          }
+          ctx.fillStyle = pg; ctx.strokeStyle = "rgba(255, 224, 236, 0.52)"; ctx.lineWidth = 0.9;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-pw, -pl * 0.28, -pw * 0.92, -pl * 0.72, 0, -pl); ctx.bezierCurveTo(pw * 0.92, -pl * 0.72, pw, -pl * 0.28, 0, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "rgba(194, 58, 108, 0.52)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(0, -pl * 0.08); ctx.lineTo(0, -pl * 0.78); ctx.stroke();
+          ctx.fillStyle = "rgba(162, 34, 82, 0.62)";
+          for (let d = 0; d < 4; d++) { ctx.beginPath(); ctx.arc((d % 2 === 0 ? -1 : 1) * pw * (0.14 + (d % 3) * 0.04), -pl * (0.20 + d * 0.075), Math.max(0.9, radius * 0.019), 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        }
+      }
+      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 0.22);
+      cg.addColorStop(0, "#d8e3b0"); cg.addColorStop(1, "rgba(255, 224, 236, 0)");
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, radius * 0.22, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI * 2 * i) / 6 + 0.28, len = radius * (0.38 + (i % 2) * 0.06), ex = Math.cos(a) * len, ey = Math.sin(a) * len;
+        ctx.strokeStyle = "#f9e0ea"; ctx.lineWidth = Math.max(1.1, radius * 0.024); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(ex * 0.45, ey * 0.45 - radius * 0.06, ex, ey); ctx.stroke();
+        ctx.save(); ctx.translate(ex, ey); ctx.rotate(a + Math.PI / 2); ctx.fillStyle = "#c85e1e";
+        ctx.beginPath(); ctx.ellipse(0, 0, radius * 0.056, radius * 0.024, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      ctx.fillStyle = "#ffeaf2"; ctx.beginPath(); ctx.arc(0, -radius * 0.02, radius * 0.04, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBloomBouquet(time) {
+      if ((state !== "bloom" && state !== "transition") || bloomProgress <= 0.001) return;
+      const u = Math.min(W * 0.86, H * 0.44, 345), bx = W / 2, by = H * 0.54;
+      bouquetWindVel += -bouquetWind * 0.06; bouquetWindVel *= 0.88; bouquetWind += bouquetWindVel;
+      const swayBase = Math.sin(time * 0.0016) * 0.045 + bouquetWind;
+      ctx.save(); if (state === "transition") ctx.globalAlpha = Math.max(0, globe.opacity);
+
+      const aura = ctx.createRadialGradient(bx, by - u * 0.06, u * 0.08, bx, by - u * 0.04, u * 0.92);
+      aura.addColorStop(0, `rgba(255, 224, 148, ${0.22 * bloomProgress})`); aura.addColorStop(0.5, `rgba(244, 152, 188, ${0.14 * bloomProgress})`); aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(bx, by - u * 0.04, u * 0.92, 0, Math.PI * 2); ctx.fill();
+
+      const tieX = bx, tieY = by + u * 0.24, stemT = easeOutCubic(Math.min(1, bloomProgress / 0.55));
+      if (stemT > 0.1) {
+        const ls = swayBase * u * 0.45;
+        drawBouquetLeaf(tieX - 2, tieY - u * 0.04, bx - u * 0.40 + ls, by - u * 0.04 * stemT, u * 0.055 * stemT, "#2d4c34", "#4d7e52");
+        drawBouquetLeaf(tieX + 2, tieY - u * 0.04, bx + u * 0.40 + ls, by - u * 0.05 * stemT, u * 0.055 * stemT, "#2d4c34", "#4d7e52");
+        drawBouquetLeaf(tieX - 4, tieY - u * 0.02, bx - u * 0.30 + ls, by - u * 0.20 * stemT, u * 0.046 * stemT, "#365c3e", "#5a905f");
+        drawBouquetLeaf(tieX + 4, tieY - u * 0.02, bx + u * 0.30 + ls, by - u * 0.18 * stemT, u * 0.046 * stemT, "#365c3e", "#5a905f");
+      }
+
+      [{ ox: -0.34, oy: -0.17, tilt: -0.44, size: 0.135, delay: 0.24, swayM: 1.2 }, { ox: -0.18, oy: -0.33, tilt: -0.19, size: 0.155, delay: 0.16, swayM: 1.4 }, { ox: 0.19, oy: -0.32, tilt: 0.20, size: 0.152, delay: 0.19, swayM: 1.35 }, { ox: 0.34, oy: -0.15, tilt: 0.46, size: 0.135, delay: 0.27, swayM: 1.15 }, { ox: 0.00, oy: -0.38, tilt: 0.02, size: 0.162, delay: 0.12, swayM: 1.5 }]
+        .forEach((tl) => {
+          const sf = easeOutCubic(Math.min(1, bloomProgress / 0.62));
+          const ex = bx + tl.ox * u * sf + swayBase * u * 0.36 * tl.swayM, ey = tieY + (by + tl.oy * u - tieY) * sf;
+          ctx.strokeStyle = "#4d7d52"; ctx.lineWidth = Math.max(2.6, u * 0.015); ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(tieX + tl.ox * u * 0.06, tieY + u * 0.12); ctx.quadraticCurveTo((tieX + ex) / 2 - tl.ox * u * 0.12, (tieY + ey) / 2, ex, ey); ctx.stroke();
+          const ht = easeOutCubic(Math.max(0, Math.min(1, (bloomProgress - tl.delay) / 0.48)));
+          if (ht > 0.02) {
+            ctx.save(); ctx.translate(ex, ey); ctx.scale(ht, ht);
+            const hgl = ctx.createRadialGradient(0, -tl.size * u * 0.2, 1, 0, -tl.size * u * 0.2, tl.size * u * 1.1);
+            hgl.addColorStop(0, "rgba(255, 224, 110, 0.28)"); hgl.addColorStop(1, "rgba(255, 224, 110, 0)");
+            ctx.fillStyle = hgl; ctx.beginPath(); ctx.arc(0, -tl.size * u * 0.2, tl.size * u * 1.1, 0, Math.PI * 2); ctx.fill();
+            drawYellowTulipHead(0, 0, tl.size * u, tl.tilt + swayBase * 0.7); ctx.restore();
+          }
+        });
+
+      [{ ox: -0.22, oy: -0.01, rad: 0.155, rot: -0.34, delay: 0.42, swayM: 0.75 }, { ox: 0.22, oy: 0.00, rad: 0.158, rot: 0.34, delay: 0.46, swayM: 0.75 }, { ox: 0.00, oy: -0.10, rad: 0.205, rot: 0.04, delay: 0.34, swayM: 0.90 }]
+        .forEach((ll) => {
+          const sf = easeOutCubic(Math.min(1, bloomProgress / 0.65));
+          const ex = bx + ll.ox * u * sf + swayBase * u * 0.28 * ll.swayM, ey = tieY + (by + ll.oy * u - tieY) * sf;
+          ctx.strokeStyle = "#5c8c61"; ctx.lineWidth = Math.max(3, u * 0.018); ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(tieX + ll.ox * u * 0.05, tieY + u * 0.13); ctx.quadraticCurveTo((tieX + ex) / 2, (tieY + ey) / 2, ex, ey); ctx.stroke();
+          drawPinkLily(ex, ey, ll.rad * u, ll.rot + swayBase * 0.45, Math.max(0, Math.min(1, (bloomProgress - ll.delay) / 0.5)));
+        });
+
+      if (stemT > 0.35) {
+        ctx.save(); ctx.globalAlpha *= Math.min(1, (stemT - 0.35) / 0.5); ctx.translate(tieX, tieY);
+        ctx.strokeStyle = "#e69fb0"; ctx.lineWidth = Math.max(3, u * 0.016); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-u * 0.02, u * 0.01); ctx.quadraticCurveTo(-u * 0.08, u * 0.12, -u * 0.11 + swayBase * 18, u * 0.19);
+        ctx.moveTo(u * 0.02, u * 0.01); ctx.quadraticCurveTo(u * 0.08, u * 0.12, u * 0.11 + swayBase * 18, u * 0.19); ctx.stroke();
+        const bg = ctx.createLinearGradient(-u * 0.09, -u * 0.04, u * 0.09, u * 0.04); bg.addColorStop(0, "#f5d393"); bg.addColorStop(0.5, "#f4b6c2"); bg.addColorStop(1, "#e59fb0");
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(-u * 0.055, 0, u * 0.052, u * 0.024, -0.32, 0, Math.PI * 2); ctx.ellipse(u * 0.055, 0, u * 0.052, u * 0.024, 0.32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffe6bd"; ctx.beginPath(); ctx.ellipse(0, 0, u * 0.022, u * 0.02, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      if (state === "bloom") {
+        for (const p of ambientPollen) {
+          p.x += p.vx + Math.sin(time * 0.001 + p.phase) * 0.25; p.y += p.vy;
+          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+          if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10;
+          ctx.globalAlpha = p.alpha * (0.45 + 0.55 * Math.sin(time * 0.003 + p.phase)) * bloomProgress;
+          ctx.fillStyle = p.gold ? "#ffe484" : "#ffdbe8"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function updateAndDrawBloomSparks() {
+      for (let i = bloomSparks.length - 1; i >= 0; i--) {
+        const sp = bloomSparks[i]; sp.vx *= 0.965; sp.vy *= 0.965; sp.vy -= 0.015; sp.x += sp.vx; sp.y += sp.vy; sp.alpha -= sp.decay;
+        if (sp.alpha <= 0) { bloomSparks.splice(i, 1); continue; }
+        ctx.globalAlpha = sp.alpha; ctx.fillStyle = sp.color; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function updateAndDrawFireworks() {
+      if (state === "finale" && !memoriesOpen && !snowmanOpen && !finalWordOpen) {
+        autoFireworkTimer++;
+        if (autoFireworkTimer > 110) { autoFireworkTimer = 0; launchFirework(W * (0.18 + Math.random() * 0.64), H * (0.15 + Math.random() * 0.35)); }
+      }
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i]; fw.trail.push({ x: fw.x, y: fw.y }); if (fw.trail.length > 7) fw.trail.shift();
+        fw.x += (fw.tx - fw.x) * fw.speed; fw.y += (fw.ty - fw.y) * fw.speed;
+        for (let t = 0; t < fw.trail.length; t++) { ctx.fillStyle = `rgba(245, 211, 147, ${(t / fw.trail.length) * 0.6})`; ctx.beginPath(); ctx.arc(fw.trail[t].x, fw.trail[t].y, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        if (Math.hypot(fw.tx - fw.x, fw.ty - fw.y) < 12) { burstFirework(fw.x, fw.y); fireworks.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i]; sp.vx *= 0.975; sp.vy *= 0.975; sp.vy += sp.gravity; sp.x += sp.vx; sp.y += sp.vy; sp.alpha -= sp.decay;
+        if (sp.alpha <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = sp.alpha; ctx.fillStyle = sp.color; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function updateAndDrawCelebrationSparks() {
+      if (!celebDirty && celebSparks.length === 0) return;
+      celebCtx.clearRect(0, 0, W, H);
+      for (let i = celebSparks.length - 1; i >= 0; i--) {
+        const sp = celebSparks[i]; sp.vx *= 0.972; sp.vy *= 0.972; sp.vy += sp.gravity; sp.x += sp.vx; sp.y += sp.vy; sp.alpha -= sp.decay;
+        if (sp.alpha <= 0) { celebSparks.splice(i, 1); continue; }
+        celebCtx.fillStyle = sp.color; celebCtx.globalAlpha = sp.alpha * 0.28; celebCtx.beginPath(); celebCtx.arc(sp.x, sp.y, sp.size * 2.2, 0, Math.PI * 2); celebCtx.fill();
+        celebCtx.globalAlpha = sp.alpha; celebCtx.beginPath(); celebCtx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2); celebCtx.fill();
+      }
+      celebCtx.globalAlpha = 1; celebDirty = celebSparks.length > 0;
+    }
+
+    function animate(time) {
+      drawBackground(time);
+      if (state === "shattering") {
+        const el = performance.now() - shatterStartTime;
+        if (el < 650) { globe.shakeOffset = 0.6 + (el / 650) * 1.1; globe.glowPulse = 0.8 + (el / 650) * 1.0; }
+        else if (!shardsSpawned) { shardsSpawned = true; shatterFlash = 0.65; spawnGlassShards(); }
+        else { baseOpacity = Math.max(0, baseOpacity - 0.025); baseDropY += 1.25; }
+        if (el > 860 && state === "shattering") {
+          state = "bloom"; bloomStartTime = performance.now(); bloomHeader.classList.add("visible");
+          clearTimeout(bloomFooterTimer); bloomFooterTimer = setTimeout(() => { if (state === "bloom") bloomFooter.classList.add("visible"); }, 1550);
+        }
+      }
+      if (state === "bloom") { bloomProgress = Math.min(1, (performance.now() - bloomStartTime) / 1850); baseOpacity = Math.max(0, baseOpacity - 0.03); baseDropY += 1.1; }
+      if (state === "transition") { globe.scale = Math.max(0.65, globe.scale - 0.012); globe.opacity = Math.max(0, globe.opacity - 0.026); }
+      if (state === "intro" || state === "globe" || state === "shattering" || (state === "transition" && !shardsSpawned)) drawSnowGlobe(time);
+      if (shatterFlash > 0.01) { ctx.fillStyle = `rgba(255, 244, 214, ${shatterFlash})`; ctx.fillRect(0, 0, W, H); shatterFlash *= 0.88; }
+      drawBloomBouquet(time); updateAndDrawShards(); updateAndDrawBloomSparks(); updateAndDrawFireworks(); updateAndDrawCelebrationSparks(); updateAndDrawSnowman(time);
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
